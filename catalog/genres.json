@@ -1,14 +1,19 @@
 {
   "schema_version": 1,
+  "source": "storybook-kit plugins/storybook-kit/skills/story-workflow/references/genres.json at the commit pinned in publish/kit.lock.json; ids must match exactly",
   "genres": [
-    { "key": "fairy-tale", "order": 10, "names": { "ru": "Сказки", "en": "Fairy tales" } },
-    { "key": "adventure", "order": 20, "names": { "ru": "Приключения", "en": "Adventure" } },
-    { "key": "animals", "order": 30, "names": { "ru": "Про животных", "en": "Animal stories" } },
-    { "key": "bedtime", "order": 40, "names": { "ru": "На ночь", "en": "Bedtime stories" } },
-    { "key": "fantasy", "order": 50, "names": { "ru": "Фэнтези", "en": "Fantasy" } },
-    { "key": "science", "order": 60, "names": { "ru": "Познавательные", "en": "Science and discovery" } },
-    { "key": "everyday", "order": 70, "names": { "ru": "Жизненные истории", "en": "Everyday life" } },
-    { "key": "humor", "order": 80, "names": { "ru": "Смешные", "en": "Humor" } },
-    { "key": "poetry", "order": 90, "names": { "ru": "Стихи", "en": "Poetry" } }
+    { "id": "fairy-tale", "order": 10, "names": { "ru": "Сказки", "en": "Fairy tales" } },
+    { "id": "fantasy", "order": 20, "names": { "ru": "Фэнтези", "en": "Fantasy" } },
+    { "id": "adventure", "order": 30, "names": { "ru": "Приключения", "en": "Adventure" } },
+    { "id": "animals", "order": 40, "names": { "ru": "Про животных", "en": "Animal stories" } },
+    { "id": "everyday", "order": 50, "names": { "ru": "Жизненные истории", "en": "Everyday life" } },
+    { "id": "bedtime", "order": 60, "names": { "ru": "На ночь", "en": "Bedtime stories" } },
+    { "id": "humor", "order": 70, "names": { "ru": "Смешные истории", "en": "Humor" } },
+    { "id": "mystery", "order": 80, "names": { "ru": "Загадки и детективы", "en": "Mystery" } },
+    { "id": "science-fiction", "order": 90, "names": { "ru": "Фантастика", "en": "Science fiction" } },
+    { "id": "holiday", "order": 100, "names": { "ru": "Праздничные", "en": "Holiday" } },
+    { "id": "poetry", "order": 110, "names": { "ru": "Стихи", "en": "Poetry" } },
+    { "id": "nonfiction", "order": 120, "names": { "ru": "Познавательные", "en": "Nonfiction" } },
+    { "id": "memoir", "order": 130, "names": { "ru": "Воспоминания", "en": "Memoir" } }
   ]
 }

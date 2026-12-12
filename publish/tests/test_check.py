@@ -67,12 +67,15 @@ class CatalogFieldsTest(BookCase):
         self.assertEqual(self.check(age="6-9", language="en-GB"), [])
 
     def test_malformed_age(self):
-        for age in ("for kids", "9-6", "4", "", None):
+        for age in ("for kids", "9-6", "4", "", None, "04+", "3-19", "19+"):
             self.assertTrue(any(p.startswith("age:") for p in self.check(age=age)), age)
 
     def test_language(self):
         self.assertTrue(self.check(language="Russian"))
+        self.assertTrue(self.check(language="en-gb"))
+        self.assertEqual(self.check(language="sr-Latn-RS"), [])
 
     def test_summary(self):
         self.assertTrue(self.check(summary=" "))
-        self.assertTrue(self.check(summary="x" * 501))
+        self.assertTrue(self.check(summary="x" * 401))
+        self.assertTrue(self.check(summary="Раз.\nДва."))

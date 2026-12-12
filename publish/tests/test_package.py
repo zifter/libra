@@ -54,7 +54,7 @@ class PackageTest(BookCase):
     def test_changed_cover_new_key(self):
         before = self.plan()
         (self.book / "illustrations" / "cover.jpg").write_bytes(
-            (self.book / "illustrations" / "S01.jpg").read_bytes()
+            (self.book / "scenes" / "S01.jpg").read_bytes()
         )
         self.assertNotEqual(before.record["cover"]["key"], self.plan().record["cover"]["key"])
 

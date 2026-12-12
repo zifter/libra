@@ -9,9 +9,13 @@ from .images import SUFFIXES, image_size
 
 BOOK_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SCENE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
-AGE = re.compile(r"^(\d{1,2})(?:\+|-(\d{1,2}))$")
-LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
-SUMMARY_LIMIT = 500
+# Same formats as storybook-kit references/catalog.md (audit_project.py --require-catalog).
+AGE = re.compile(r"^(0|[1-9][0-9]?)(?:\+|-(0|[1-9][0-9]?))$")
+LANGUAGE = re.compile(
+    r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?"
+    r"(?:-(?:[a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*$"
+)
+SUMMARY_LIMIT = 400
 
 
 class NotReady(Exception):
@@ -98,14 +102,22 @@ def check_catalog_fields(project, genres):
         problems.append(f"genre: unknown genre {genre!r}; allowed: {allowed}")
     age = project.get("age")
     match = AGE.match(age) if isinstance(age, str) else None
-    if not match or (match[2] is not None and int(match[1]) >= int(match[2])):
-        problems.append(f"age: expected 'N+' or 'N-M' with N < M, got {age!r}")
+    if (
+        not match
+        or int(match[1]) > 18
+        or (match[2] is not None and not int(match[1]) < int(match[2]) <= 18)
+    ):
+        problems.append(f"age: expected 'N+' or 'N-M' with 0 <= N < M <= 18, got {age!r}")
     language = project.get("language")
     if not isinstance(language, str) or not LANGUAGE.match(language):
-        problems.append(f"language: expected a BCP 47 tag such as 'ru', got {language!r}")
+        problems.append(
+            f"language: expected a canonical BCP 47 tag such as 'ru' or 'en-GB', got {language!r}"
+        )
     summary = project.get("summary")
     if not _text(summary):
         problems.append("summary: missing")
+    elif "\n" in summary or "\r" in summary:
+        problems.append("summary: must be one paragraph without line breaks")
     elif len(summary) > SUMMARY_LIMIT:
         problems.append(f"summary: {len(summary)} characters, limit is {SUMMARY_LIMIT}")
     return problems

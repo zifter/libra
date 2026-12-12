@@ -4,10 +4,10 @@
 
 See proposal.md for motivation. Constraints that shape the approach:
 
-- storybook-kit at the pinned commit builds only a self-contained HTML edition
-  with base64 images. The external-assets edition and catalog fields are being
-  added in the kit (`add-external-assets-edition`, `add-catalog-metadata`).
-  The agreed contract, which Libra reads:
+- storybook-kit `main` at 47caa6b (zifter/storybook-kit#2) adds the
+  external-assets edition (`build_edition.py --external-assets`), catalog
+  fields with `audit_project.py --require-catalog`, and the closed genre
+  vocabulary `references/genres.json`. The contract Libra reads:
   - `project.json` top level: `genre`, `age`, `language`, `summary`;
     `artifacts.cover` → raster image; `artifacts.edition` → `edition.json`.
   - `edition.json`: `{schema_version: 1, id, title, credit, html: "index.html",
@@ -15,9 +15,10 @@ See proposal.md for motivation. Constraints that shape the approach:
     null, width, height}]}`; paths relative to the edition folder; `.jpeg`
     normalised to `.jpg`.
   - `audit_project.py --require-catalog` checks catalog fields and cover.
-- Real books are not available yet; a fixture book in `fixtures/library/`
-  follows the contract exactly and includes private working material so the
-  allow-list can be tested.
+- Real books are not available yet; the fixture book in `fixtures/library/`
+  has its edition built by the pinned kit's `build_edition.py
+  --external-assets` and includes private working material so the allow-list
+  can be tested.
 
 ## Goals / Non-Goals
 
@@ -34,8 +35,9 @@ See proposal.md for motivation. Constraints that shape the approach:
 
 ### Repository layout
 `site/` (Astro), `publish/` (Python package `libra_publish`), `catalog/genres.json`
-(shared dictionary), `fixtures/library/moon-lantern/` (fixture book). The site
-imports `catalog/genres.json` at build time; publish reads it at run time.
+(kit genre ids + Russian/English names + order), `fixtures/library/moon-lantern/`
+(fixture book). The site imports `catalog/genres.json` at build time; publish
+reads it at run time; a test compares its ids with the pinned kit vocabulary.
 
 ### Site renders on request from R2 (Astro server output on Workers)
 Pages are server-rendered by the Worker and read `catalog/index.json`,

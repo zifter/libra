@@ -4,11 +4,11 @@
 
 - [ ] 1.1 Initialise OpenSpec with project context in `openspec/config.yaml` and verify `openspec validate --strict add-walking-skeleton` runs
 - [ ] 1.2 Add repository layout (`site/`, `publish/`, `catalog/`, `fixtures/`), `.gitignore` covering `.wrangler`, `node_modules`, `.local-r2`, `.env*`, and verify `git status` shows no generated files
-- [ ] 1.3 Add `catalog/genres.json` with the closed genre dictionary (key, Russian and English names, order) and verify it parses as JSON
+- [ ] 1.3 Add `catalog/genres.json` with the kit genre ids plus Russian and English names and order, and verify a test compares the ids with the pinned kit vocabulary
 
 ## 2. Fixture book
 
-- [ ] 2.1 Create `fixtures/library/moon-lantern/` following the agreed kit contract (project.json with catalog fields, cover, external-assets edition with three scenes and real raster images) plus private working material (story.md, manuscript, scene attempts, references, studio comments) and verify each edition image's width/height match the file
+- [ ] 2.1 Create `fixtures/library/moon-lantern/` (project.json with catalog fields, cover, three scenes with raster images, edition built by the pinned kit's `build_edition.py --external-assets`) plus private working material (story.md, scene attempts, references, studio comments, renders) and verify the pinned kit's `audit_project.py --require-catalog` passes
 
 ## 3. Publish
 
@@ -43,5 +43,4 @@
 ## Workflow follow-up
 
 - After the PR merges: archive the change (`openspec archive add-walking-skeleton`) so specs land in `openspec/specs/`.
-- When kit `add-catalog-metadata` merges: move `publish/kit.lock.json` to that commit with `--require-catalog`.
-- When kit `add-external-assets-edition` merges: build a real edition and check it against the fixture contract, then publish a real book.
+- Publish the first real book once one has an external-assets edition and catalog fields.

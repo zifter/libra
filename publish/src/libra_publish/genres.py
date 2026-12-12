@@ -12,4 +12,4 @@ def load_genres(path=None):
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema_version") != 1:
         raise ValueError(f"{path}: unsupported genre dictionary schema")
-    return {genre["key"]: genre for genre in data["genres"]}
+    return {genre["id"]: genre for genre in data["genres"]}

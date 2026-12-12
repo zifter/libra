@@ -17,14 +17,15 @@ reader. Every later change will extend this path instead of inventing its own.
   rebuilds the catalog index from a full listing.
 - A public book package contract: `book.json`, the edition layout and R2 key
   scheme, and exactly which files are public.
-- A closed genre dictionary shared by publish and the site.
+- A genre dictionary shared by publish and the site: the kit's closed
+  vocabulary plus display names and order.
 - Astro site on Cloudflare Workers that reads the catalog from R2 at request
   time: home page grouped by genre, book page, reader page.
 - Delivery basics: `libra.zifter.dev` for the site, `libra-media.zifter.dev`
   for public images, cache headers, `robots.txt`, `sitemap.xml`, meta and
   Open Graph tags.
-- A fixture book in the repository that follows the agreed kit contract, so
-  the whole path can be exercised before the kit changes are released.
+- A fixture book in the repository whose edition is built by the pinned kit,
+  so the whole path can be exercised before a real book is ready.
 
 Out of scope (later changes):
 - Unpublishing and purging a book → `add-unpublish`.
