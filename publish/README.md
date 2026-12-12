@@ -25,6 +25,27 @@ Environment: `LIBRA_R2_ENDPOINT`, `LIBRA_R2_ACCESS_KEY_ID`,
 `LIBRA_KIT_DIR`; optional `LIBRA_BOOKS_BUCKET` / `LIBRA_SOURCES_BUCKET` for a
 test environment.
 
+## Credentials
+
+`libra-publish` itself reads the three `LIBRA_R2_*` variables only. On the
+owner's Mac they live in the login Keychain under the service `libra-r2`, and
+`bin/libra-publish-keychain` loads them into its own environment and runs
+`libra-publish` with the same arguments (variables already set win):
+
+```sh
+# once; each command prompts for the value, nothing lands in shell history
+security add-generic-password -U -s libra-r2 -a endpoint -w          # https://<account-id>.r2.cloudflarestorage.com
+security add-generic-password -U -s libra-r2 -a access-key-id -w     # R2 token Access Key ID
+security add-generic-password -U -s libra-r2 -a secret-access-key -w # R2 token Secret Access Key
+
+publish/bin/libra-publish-keychain --kit-dir ~/proj/storybook-kit publish library/<id>
+```
+
+The token is an R2 *Account API token* with **Object Read & Write** limited to
+`libra-books` and `libra-sources` (Cloudflare dashboard → R2 → Manage API
+tokens). To rotate it, create a new token, overwrite the two Keychain items
+with `-U`, publish once to verify, then revoke the old token.
+
 Updating the kit pin: change `commit` (and `audit_args`) in `kit.lock.json`,
 then run the tests with `LIBRA_KIT_DIR` pointing at that commit; they check the
 fixture against the real audit and the genre ids against the kit vocabulary.

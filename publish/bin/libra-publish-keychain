@@ -1,0 +1,24 @@
+#!/bin/sh
+# Run libra-publish with R2 credentials read from the macOS login Keychain.
+# Secrets never touch the repository, the shell history or the process list:
+# `security` prints each value into this process's environment only.
+#
+# Store them once (each command prompts for the value):
+#   security add-generic-password -U -s libra-r2 -a endpoint -w
+#   security add-generic-password -U -s libra-r2 -a access-key-id -w
+#   security add-generic-password -U -s libra-r2 -a secret-access-key -w
+set -eu
+
+read_secret() {
+  security find-generic-password -s libra-r2 -a "$1" -w 2>/dev/null || {
+    echo "libra-publish-keychain: Keychain item libra-r2/$1 not found (see publish/README.md)" >&2
+    exit 1
+  }
+}
+
+if [ -z "${LIBRA_R2_ENDPOINT:-}" ]; then LIBRA_R2_ENDPOINT=$(read_secret endpoint); fi
+if [ -z "${LIBRA_R2_ACCESS_KEY_ID:-}" ]; then LIBRA_R2_ACCESS_KEY_ID=$(read_secret access-key-id); fi
+if [ -z "${LIBRA_R2_SECRET_ACCESS_KEY:-}" ]; then LIBRA_R2_SECRET_ACCESS_KEY=$(read_secret secret-access-key); fi
+export LIBRA_R2_ENDPOINT LIBRA_R2_ACCESS_KEY_ID LIBRA_R2_SECRET_ACCESS_KEY
+
+exec uv run --quiet --project "$(dirname "$0")/.." libra-publish "$@"
