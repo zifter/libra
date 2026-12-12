@@ -1,22 +1,31 @@
 name: Publish book
 
 # Publishes a book folder that is committed to this repository (for example the
-# fixture) or only rebuilds the catalog index. Books written on the owner's Mac
-# are published locally with publish/bin/libra-publish-keychain.
+# fixture), takes a published book off the site (main only), or only rebuilds
+# the catalog index. Books written on the owner's Mac are published locally
+# with publish/bin/libra-publish-keychain.
 on:
   workflow_dispatch:
     inputs:
       command:
         description: What to run
         type: choice
-        options: [publish, rebuild-index]
+        options: [publish, unpublish, rebuild-index]
         default: publish
       book:
         description: Book folder in this repository (publish only)
         type: string
         default: fixtures/library/moon-lantern
+      book_id:
+        description: Book id to take off the site (unpublish only), e.g. moon-lantern
+        type: string
+        default: ""
+      purge_sources:
+        description: Also delete the private source archive (unpublish only)
+        type: boolean
+        default: false
       dry_run:
-        description: Check and list keys without writing
+        description: Check and list keys without writing or deleting
         type: boolean
         default: true
 
@@ -45,6 +54,9 @@ jobs:
         env:
           COMMAND: ${{ inputs.command }}
           BOOK: ${{ inputs.book }}
+          BOOK_ID: ${{ inputs.book_id }}
+          PURGE_SOURCES: ${{ inputs.purge_sources }}
+          REF: ${{ github.ref }}
           DRY_RUN: ${{ inputs.dry_run }}
           LIBRA_KIT_DIR: ${{ runner.temp }}/kit
           LIBRA_R2_ENDPOINT: ${{ secrets.LIBRA_R2_ENDPOINT || vars.LIBRA_R2_ENDPOINT }}
@@ -53,6 +65,15 @@ jobs:
         run: |
           if [ "$COMMAND" = rebuild-index ]; then
             exec uv run --python 3.12 libra-publish rebuild-index
+          fi
+          if [ "$COMMAND" = unpublish ]; then
+            [ "$REF" = refs/heads/main ] || { echo "unpublish runs only from main" >&2; exit 1; }
+            printf '%s' "$BOOK_ID" | grep -Eqx '[a-z0-9]+(-[a-z0-9]+)*' \
+              || { echo "book_id must be a book id such as moon-lantern" >&2; exit 1; }
+            set -- unpublish "$BOOK_ID"
+            if [ "$PURGE_SOURCES" = true ]; then set -- "$@" --purge-sources; fi
+            if [ "$DRY_RUN" = true ]; then set -- "$@" --dry-run; fi
+            exec uv run --python 3.12 libra-publish "$@"
           fi
           case "$BOOK" in
             *..*|/*|"") echo "book must be a relative path inside the repository" >&2; exit 1 ;;

@@ -81,6 +81,25 @@ describe("reading the bucket", () => {
     expect(await getBook(store, "../moon")).toBeNull();
   });
 
+  it("forgets an unpublished book on the next read (no in-memory catalog)", async () => {
+    const moon = book("moon", "Moon", "fairy-tale");
+    const lantern = book("moon-lantern", "Lantern", "fairy-tale");
+    const objects: Record<string, unknown> = {
+      "catalog/index.json": { schema_version: 1, books: [moon, lantern] },
+      "books/moon/book.json": moon,
+      "books/moon-lantern/book.json": lantern,
+    };
+    const store = bucket(objects);
+    expect((await getIndex(store)).books.map((b) => b.id)).toEqual(["moon", "moon-lantern"]);
+    expect(await getBook(store, "moon-lantern")).toEqual(lantern);
+    // What `libra-publish unpublish moon-lantern` leaves behind.
+    delete objects["books/moon-lantern/book.json"];
+    objects["catalog/index.json"] = { schema_version: 1, books: [moon] };
+    expect((await getIndex(store)).books.map((b) => b.id)).toEqual(["moon"]);
+    expect(await getBook(store, "moon-lantern")).toBeNull();
+    expect(await getBook(store, "moon")).toEqual(moon);
+  });
+
   it("reads the edition the record points to", async () => {
     const record = book("moon", "Moon", "fairy-tale");
     const edition = { schema_version: 1, id: "moon", title: "Moon", credit: "", scenes: [] };
