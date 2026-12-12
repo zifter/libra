@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "genres": [
+    { "key": "fairy-tale", "order": 10, "names": { "ru": "Сказки", "en": "Fairy tales" } },
+    { "key": "adventure", "order": 20, "names": { "ru": "Приключения", "en": "Adventure" } },
+    { "key": "animals", "order": 30, "names": { "ru": "Про животных", "en": "Animal stories" } },
+    { "key": "bedtime", "order": 40, "names": { "ru": "На ночь", "en": "Bedtime stories" } },
+    { "key": "fantasy", "order": 50, "names": { "ru": "Фэнтези", "en": "Fantasy" } },
+    { "key": "science", "order": 60, "names": { "ru": "Познавательные", "en": "Science and discovery" } },
+    { "key": "everyday", "order": 70, "names": { "ru": "Жизненные истории", "en": "Everyday life" } },
+    { "key": "humor", "order": 80, "names": { "ru": "Смешные", "en": "Humor" } },
+    { "key": "poetry", "order": 90, "names": { "ru": "Стихи", "en": "Poetry" } }
+  ]
+}

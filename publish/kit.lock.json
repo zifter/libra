@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/zifter/storybook-kit",
+  "commit": "3177daeb500aeb931883363ba10c0e72fac83ca4",
+  "audit_script": "plugins/storybook-kit/skills/story-review/scripts/audit_project.py",
+  "audit_args": []
+}
