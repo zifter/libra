@@ -1,0 +1,47 @@
+schema: spec-driven
+
+context: |
+  Libra is the public, search-indexed library website libra.zifter.dev that
+  shows illustrated books produced by storybook-kit
+  (github.com/zifter/storybook-kit). A book is authored in a kit checkout as
+  library/<book-id>/ with project.json as its manifest (schema_version 1).
+  Libra never edits books; it only publishes and displays them.
+
+  Owner decisions (fixed, do not revisit in proposals):
+  - Hosting is Cloudflare. The site is Astro on Cloudflare Workers with static
+    assets; pages read the catalog from R2 at request time through a binding.
+  - Public R2 bucket `libra-books` (public domain libra-media.zifter.dev) holds
+    an allow-list only: edition scene images, cover, thumbnails and the derived
+    book.json. Prompts, references, comments, attempts, manuscripts drafts and
+    the raw project.json are never public.
+  - Private R2 bucket `libra-sources` (no public domain) holds a full archive
+    of each book folder.
+  - The catalog is not in git. Each book has its own book.json in R2; the
+    shared index is always rebuilt in full by listing the prefix, never by
+    read-modify-write. Edition keys are immutable. Images get
+    Cache-Control immutable; HTML and JSON never do.
+  - Libra has its own reader built on the kit "external assets" edition
+    (edition.json + images/), not an iframe with the base64 HTML edition.
+  - Publishing is a Python script run from a machine with a pinned kit
+    checkout. Secrets come from the environment and never enter the repo;
+    R2 tokens are scoped to the two Libra buckets.
+  - The site is public and indexable: sitemap, robots, real meta/OG tags.
+
+  Changes in storybook-kit (external-assets edition, catalog metadata in
+  project.json) live in the kit repository; Libra changes reference them as
+  dependencies and must match the agreed contract.
+
+  Tooling: Node 22+ / npm for the site (site/), Python 3.11+ standard library
+  plus boto3 for publishing (publish/). Artifacts are written in English; the
+  owner reads reports in Russian.
+
+rules:
+  proposal:
+    - State what is out of scope and which later change picks it up
+    - Name external dependencies (storybook-kit changes, Cloudflare resources owner must provide)
+  specs:
+    - Every requirement has at least one scenario with observable behaviour
+    - Never specify secrets or account identifiers
+  tasks:
+    - Include automated tests for publish and site behaviour
+    - End with openspec validate --strict

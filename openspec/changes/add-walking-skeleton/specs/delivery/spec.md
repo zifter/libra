@@ -1,0 +1,55 @@
+# Spec Delta
+
+## Purpose
+
+How Libra reaches visitors and search engines: domains, HTTP caching,
+indexing signals and page metadata.
+
+## ADDED Requirements
+
+### Requirement: Domains
+The site SHALL be served at `https://libra.zifter.dev` and public book objects at `https://libra-media.zifter.dev/<key>`.
+
+#### Scenario: Media URL
+- **WHEN** the site renders an image for key `books/<id>/covers/<hash>.jpg`
+- **THEN** the image URL is `https://libra-media.zifter.dev/books/<id>/covers/<hash>.jpg`
+
+### Requirement: HTML caching
+HTML pages SHALL be sent with a `Cache-Control` of at most 300 seconds and MUST NOT be marked immutable.
+
+#### Scenario: Home page headers
+- **WHEN** `/` is requested
+- **THEN** the response `Cache-Control` has a max-age of at most 300 and does not contain `immutable`
+
+### Requirement: Search-engine indexing
+The production site SHALL serve `/robots.txt` that allows crawling and names the sitemap, and `/sitemap.xml` listing `/`, and every book page and reader page from the catalog index with absolute `https://libra.zifter.dev` URLs.
+
+#### Scenario: Sitemap lists the book
+- **GIVEN** a catalog with book `moon-lantern`
+- **WHEN** `/sitemap.xml` is requested
+- **THEN** it lists `https://libra.zifter.dev/books/moon-lantern` and `https://libra.zifter.dev/books/moon-lantern/read`
+
+#### Scenario: Robots
+- **WHEN** `/robots.txt` is requested on the production host
+- **THEN** it allows all paths and contains `Sitemap: https://libra.zifter.dev/sitemap.xml`
+
+### Requirement: Non-production hosts are not indexed
+Responses served on any host other than `libra.zifter.dev` SHALL carry `X-Robots-Tag: noindex` and their `robots.txt` MUST disallow all paths.
+
+#### Scenario: Preview host
+- **WHEN** a page is requested on a `workers.dev` host
+- **THEN** the response has `X-Robots-Tag: noindex`
+
+### Requirement: Page metadata
+Every page SHALL have a unique `<title>`, a meta description, a canonical URL on `https://libra.zifter.dev`, and Open Graph `og:title`, `og:description`, `og:url` and `og:type`. Book and reader pages SHALL use the book's summary as description, its cover as `og:image`, and its language as the `lang` of the book content.
+
+#### Scenario: Book page metadata
+- **WHEN** `/books/<id>` is requested
+- **THEN** the page has `og:title` equal to the book title, `og:image` equal to the absolute cover URL, and `link rel="canonical"` with `https://libra.zifter.dev/books/<id>`
+
+### Requirement: Unknown paths
+Unknown paths SHALL respond with status 404, a page linking to `/`, and `noindex` robots meta.
+
+#### Scenario: Not found
+- **WHEN** `/no-such-page` is requested
+- **THEN** the response status is 404 and the page has `<meta name="robots" content="noindex">`
