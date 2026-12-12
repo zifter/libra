@@ -48,6 +48,12 @@ because every publish would need a site deployment and a CI with R2 access;
 the catalog is deliberately not in git. Pages set `Cache-Control: public,
 max-age=60`; R2 reads through the binding are cheap at this scale.
 
+### Adapter and configuration
+`@astrojs/cloudflare` 14 with `wrangler.jsonc`. Version 15 (released
+2026-12-11) requires the new `cf` CLI and `cloudflare.config.ts`; moving to it
+is a separate change once that toolchain is adopted. Astro sessions are
+disabled (`session: false`) so no KV namespace is provisioned.
+
 ### Images on the public bucket domain, not proxied
 Images are linked at `https://libra-media.zifter.dev/<key>` (public custom
 domain of `libra-books`), so they are cached by Cloudflare's CDN with the
@@ -95,8 +101,7 @@ the home page needs one R2 read.
 `publish --store-dir site/.local-r2/books` writes the bucket layout to disk;
 `npm run seed:local` copies it into Wrangler's local R2 (`wrangler r2 object
 put --local`), and `npm run dev`/`preview` serves media from that directory via
-a dev-only route `/__media/*` that is disabled when `MEDIA_BASE_URL` is set to
-the production domain.
+a dev-only route `/dev-media/*` that answers only when `DEV_MEDIA=1`.
 
 ## Risks / Trade-offs
 
