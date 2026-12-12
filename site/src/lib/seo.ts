@@ -1,5 +1,5 @@
 // Pure helpers for indexing signals (unit-tested without the Workers runtime).
-import type { CatalogIndex } from "./catalog";
+import { bookLanguages, bookPath, type CatalogIndex } from "./catalog";
 
 export const SITE_URL = "https://libra.zifter.dev";
 export const PRODUCTION_HOST = "libra.zifter.dev";
@@ -22,8 +22,11 @@ export function sitemapXml(index: CatalogIndex): string {
     { loc: `${SITE_URL}/`, lastmod: index.generated_at },
   ];
   for (const book of index.books) {
-    entries.push({ loc: `${SITE_URL}/books/${book.id}`, lastmod: book.published_at });
-    entries.push({ loc: `${SITE_URL}/books/${book.id}/read`, lastmod: book.published_at });
+    for (const { language } of bookLanguages(book)) {
+      for (const page of ["about", "read"] as const) {
+        entries.push({ loc: `${SITE_URL}${bookPath(book, language, page)}`, lastmod: book.published_at });
+      }
+    }
   }
   const urls = entries
     .map(({ loc, lastmod }) => {

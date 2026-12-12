@@ -3,8 +3,8 @@ import { describe, expect, inject, it } from "vitest";
 const base = inject("baseUrl");
 const MEDIA = "https://libra-media.zifter.dev/";
 
-async function get(path: string) {
-  const response = await fetch(base + path, { redirect: "manual" });
+async function get(path: string, headers: Record<string, string> = {}) {
+  const response = await fetch(base + path, { redirect: "manual", headers });
   return { status: response.status, headers: response.headers, body: await response.text() };
 }
 
@@ -90,6 +90,88 @@ describe("reader", () => {
   });
 });
 
+describe("languages", () => {
+  const SITE = "https://libra.zifter.dev";
+
+  it("home shows one card per book in the visitor's language", async () => {
+    const russian = await get("/");
+    expect(russian.body.match(/href="\/books\/moon-lantern[^"]*"/g)).toEqual(['href="/books/moon-lantern"']);
+    expect(russian.body).toContain("Лунный фонарик");
+    expect(russian.body).not.toContain("The Moon Lantern");
+    expect(russian.headers.get("vary")).toContain("Accept-Language");
+    expect(russian.body).toMatch(/>RU<\/abbr>[\s\S]*?>EN<\/abbr>/);
+    const english = await get("/", { "Accept-Language": "en-GB,en;q=0.9" });
+    expect(english.body).toContain('href="/books/moon-lantern?lang=en"');
+    expect(english.body).toContain("The Moon Lantern");
+    expect(english.body).not.toContain("Лунный фонарик");
+  });
+
+  it("bare book URL follows Accept-Language with a redirect", async () => {
+    for (const page of ["", "/read"]) {
+      const { status, headers } = await get(`/books/moon-lantern${page}`, { "Accept-Language": "en-US,en;q=0.9,ru;q=0.5" });
+      expect(status).toBe(302);
+      expect(headers.get("location")).toBe(`/books/moon-lantern${page}?lang=en`);
+      expect(headers.get("vary")).toContain("Accept-Language");
+    }
+    const german = await get("/books/moon-lantern", { "Accept-Language": "de" });
+    expect(german.status).toBe(200);
+    expect(german.body).toContain("Лунный фонарик");
+  });
+
+  it("book page in English with switcher, canonical and alternates", async () => {
+    const { status, body } = await get("/books/moon-lantern?lang=en", { "Accept-Language": "ru" });
+    expect(status).toBe(200);
+    expect(body).toContain('<h1 lang="en"');
+    expect(body).toContain("The Moon Lantern");
+    expect(body).toContain("A girl named Asya finds a lantern");
+    expect(body).toContain('href="/books/moon-lantern/read?lang=en"');
+    expect(body).toContain('href="/books/moon-lantern?lang=ru"');
+    expect(body).toContain(`<link rel="canonical" href="${SITE}/books/moon-lantern?lang=en">`);
+    expect(body).toContain(`<link rel="alternate" hreflang="ru" href="${SITE}/books/moon-lantern">`);
+    expect(body).toContain(`<link rel="alternate" hreflang="en" href="${SITE}/books/moon-lantern?lang=en">`);
+    expect(body).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE}/books/moon-lantern">`);
+    expect(meta(body, "og:title")).toBe("The Moon Lantern");
+  });
+
+  it("explicit primary language and unknown languages", async () => {
+    const russian = await get("/books/moon-lantern?lang=ru", { "Accept-Language": "en" });
+    expect(russian.status).toBe(200);
+    expect(russian.body).toContain(`<link rel="canonical" href="${SITE}/books/moon-lantern">`);
+    expect(russian.body).toContain('href="/books/moon-lantern/read?lang=ru"');
+    const unknown = await get("/books/moon-lantern/read?lang=fr");
+    expect(unknown.status).toBe(302);
+    expect(unknown.headers.get("location")).toBe("/books/moon-lantern/read");
+  });
+
+  it("reader in English shares the illustrations and anchors", async () => {
+    const english = await get("/books/moon-lantern/read?lang=en");
+    const russian = await get("/books/moon-lantern/read");
+    expect(english.status).toBe(200);
+    expect(english.body).toContain('<main class="reader" lang="en"');
+    expect(english.body).toContain("One evening Asya climbed up to the attic");
+    expect(english.body).not.toContain("Однажды вечером");
+    const ids = (body: string) => [...body.matchAll(/<section id="(S\d+)"/g)].map((m) => m[1]);
+    expect(ids(english.body)).toEqual(["S01", "S02", "S03"]);
+    const sources = (body: string) => [...body.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    expect(sources(english.body)).toEqual(sources(russian.body));
+    expect(sources(english.body)).toHaveLength(3);
+    expect(english.body).toContain('href="/books/moon-lantern/read?lang=ru"');
+    expect(english.body).toContain('href="/books/moon-lantern?lang=en"');
+    expect(english.body).toContain(`<link rel="alternate" hreflang="ru" href="${SITE}/books/moon-lantern/read">`);
+  });
+
+  it("a record from before translations stays a single-language book", async () => {
+    const page = await get("/books/xss-probe", { "Accept-Language": "en" });
+    expect(page.status).toBe(200);
+    expect(page.body).not.toContain('rel="alternate"');
+    expect(page.body).not.toContain('aria-label="Язык книги"');
+    expect(page.body).toContain('href="/books/xss-probe/read"');
+    expect(page.headers.get("vary") ?? "").not.toContain("Accept-Language");
+    const reader = await get("/books/xss-probe/read?lang=ru");
+    expect(reader.status).toBe(200);
+  });
+});
+
 describe("delivery", () => {
   it("sitemap lists home, book and reader pages", async () => {
     const { status, body, headers } = await get("/sitemap.xml");
@@ -99,6 +181,8 @@ describe("delivery", () => {
       "https://libra.zifter.dev/",
       "https://libra.zifter.dev/books/moon-lantern",
       "https://libra.zifter.dev/books/moon-lantern/read",
+      "https://libra.zifter.dev/books/moon-lantern?lang=en",
+      "https://libra.zifter.dev/books/moon-lantern/read?lang=en",
     ]) {
       expect(body).toContain(`<loc>${loc}</loc>`);
     }

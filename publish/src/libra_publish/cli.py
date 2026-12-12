@@ -27,7 +27,8 @@ def _stores(args):
 
 def _checked(args):
     book = check_book(args.book, load_genres())
-    print(f"ready: {book.id} ({len(book.scenes)} scenes)")
+    languages = ", ".join(language.language for language in book.languages)
+    print(f"ready: {book.id} ({len(book.scenes)} scenes; languages: {languages})")
     output = run_audit(args.kit_dir, book.root)
     print("kit audit passed")
     if args.verbose:

@@ -69,7 +69,9 @@ remains possible but should be the exception.
 
 3. In the book, build an external-assets edition with the kit and point
    `artifacts.edition` at it; fill `genre`, `age`, `language`, `summary` and
-   `artifacts.cover`.
+   `artifacts.cover`. A book read in several languages is one folder with
+   `translations` (title, summary, manuscript and `edition` per language, see
+   the kit's `project.md#translations`), never a second book.
 4. Publish:
 
    ```sh

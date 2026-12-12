@@ -26,4 +26,27 @@ describe("sitemap.xml", () => {
     expect(xml).toContain("<loc>https://libra.zifter.dev/books/moon-lantern</loc><lastmod>2026-12-10</lastmod>");
     expect(xml).toContain("<loc>https://libra.zifter.dev/books/moon-lantern/read</loc>");
   });
+
+  it("lists every language of a book", () => {
+    const edition = { id: "e", key: "books/moon-lantern/editions/e/edition.json", scenes: 3 };
+    const xml = sitemapXml({
+      schema_version: 1,
+      books: [
+        {
+          id: "moon-lantern",
+          language: "ru",
+          title: "Лунный фонарик",
+          summary: "s",
+          edition,
+          languages: [
+            { language: "ru", title: "Лунный фонарик", summary: "s", edition },
+            { language: "en", title: "The Moon Lantern", summary: "s", edition },
+          ],
+        } as never,
+      ],
+    });
+    for (const loc of ["/books/moon-lantern", "/books/moon-lantern/read", "/books/moon-lantern?lang=en", "/books/moon-lantern/read?lang=en"]) {
+      expect(xml).toContain(`<loc>https://libra.zifter.dev${loc}</loc>`);
+    }
+  });
 });

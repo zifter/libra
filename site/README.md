@@ -7,11 +7,19 @@ Astro (server output) on Cloudflare Workers with `@astrojs/cloudflare` 14
 
 | Route | |
 | --- | --- |
-| `/` | Books grouped by genre |
-| `/books/<id>` | Book page |
-| `/books/<id>/read` | Reader (`#<scene-id>` anchors) |
+| `/` | Books grouped by genre, one card per book (title in the visitor's language) |
+| `/books/<id>` | Book page in the primary language |
+| `/books/<id>?lang=<tag>` | Book page in another language of the book |
+| `/books/<id>/read` | Reader (`#<scene-id>` anchors); `?lang=<tag>` as above |
 | `/robots.txt`, `/sitemap.xml` | Indexing; any host other than `libra.zifter.dev` gets `noindex` |
 | `/dev-media/<key>` | Local development only (`DEV_MEDIA=1`) |
+
+A book with several languages (`languages` in `book.json`) gets a language
+switcher, `hreflang` alternates and a canonical per language. A bare book or
+reader URL redirects (302, `Vary: Accept-Language`) to `?lang=<tag>` when the
+visitor's `Accept-Language` prefers another language of the book; an unknown
+`lang` redirects to the bare URL. Records without `languages` are shown as
+single-language books.
 
 ## Local development
 

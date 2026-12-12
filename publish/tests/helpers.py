@@ -30,8 +30,8 @@ class BookCase(unittest.TestCase):
         path.write_text(json.dumps(data, ensure_ascii=False))
         return data
 
-    def edit_edition(self, change):
-        path = self.book / "editions" / "v01" / "edition.json"
+    def edit_edition(self, change, name="edition.json"):
+        path = self.book / "editions" / "v01" / name
         data = json.loads(path.read_text())
         change(data)
         path.write_text(json.dumps(data, ensure_ascii=False))

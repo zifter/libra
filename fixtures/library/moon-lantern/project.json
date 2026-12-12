@@ -11,5 +11,15 @@
     "manuscript": "manuscript/v01.md",
     "cover": "illustrations/cover.jpg",
     "edition": "editions/v01/edition.json"
-  }
+  },
+  "translations": [
+    {
+      "language": "en",
+      "title": "The Moon Lantern",
+      "summary": "A girl named Asya finds a lantern in the attic that shines with moonlight. Together they set out to put the moon back in the sky.",
+      "translator": "Libra fixture",
+      "manuscript": "manuscript/v01.en.md",
+      "edition": "editions/v01/edition.en.json"
+    }
+  ]
 }

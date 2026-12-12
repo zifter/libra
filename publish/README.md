@@ -17,6 +17,13 @@ uv run libra-publish [--store-dir DIR] unpublish <book-id> [--dry-run] [--purge-
   edition images and `edition.json`, cover, `books/<id>/book.json`, and a full
   rebuild of `catalog/index.json` from the listing. Content-addressed keys make
   a repeated publish upload nothing new. `--dry-run` prints the keys only.
+- A book with `translations` in `project.json` (storybook-kit) is checked and
+  published in every language under one book id: each translation needs a
+  `title`, `summary` and `edition` (`edition.<lang>.json` of the same
+  external-assets build) whose scenes and images are the primary ones. The
+  edition folder holds `edition.json`, `edition.<lang>.json` and the shared
+  `images/`; `book.json` keeps the primary language at the top level and lists
+  every language in `languages` (`language`, `title`, `summary`, `edition`).
 - `rebuild-index` — rebuild `catalog/index.json` (safe to run any time).
 - `unpublish` — take a book off the site: delete `books/<id>/book.json`,
   rebuild the index, then delete everything else under `books/<id>/` in

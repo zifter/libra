@@ -28,26 +28,37 @@ class StoredObject:
 class Plan:
     archive: StoredObject
     images: list
-    edition: StoredObject
+    editions: list  # one edition document per language, the primary first
     cover: StoredObject
     record: dict
 
     @property
+    def edition(self):
+        return self.editions[0]
+
+    @property
     def public_objects(self):
-        return [*self.images, self.edition, self.cover]
+        return [*self.images, *self.editions, self.cover]
 
 
 def canonical_json(data):
     return (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=False) + "\n").encode()
 
 
-def public_edition(book):
+def edition_name(position, language):
+    """File name of a language's edition document inside the edition folder."""
+    return "edition.json" if position == 0 else f"edition.{language.language}.json"
+
+
+def public_edition(book, language=None):
     """The allow-listed edition document; image paths relative to the edition folder."""
+    language = language or book.languages[0]
     return {
         "schema_version": 1,
         "id": book.id,
-        "title": book.edition_title,
-        "credit": book.credit,
+        "language": language.language,
+        "title": language.edition_title,
+        "credit": language.credit,
         "scenes": [
             {
                 "id": scene.id,
@@ -58,7 +69,7 @@ def public_edition(book):
                 "width": scene.image.width,
                 "height": scene.image.height,
             }
-            for scene in book.scenes
+            for scene in language.scenes
         ],
     }
 
@@ -97,12 +108,16 @@ def source_archive(root):
 
 
 def build_plan(book):
+    languages = book.languages
+    documents = [canonical_json(public_edition(book, language)) for language in languages]
     edition_doc = public_edition(book)
-    edition_bytes = canonical_json(edition_doc)
     image_bytes = [scene.image.path.read_bytes() for scene in book.scenes]
-    digest = hashlib.sha256(edition_bytes)
+    # One id for every language: any changed text or image gives a new folder.
+    digest = hashlib.sha256(documents[0])
     for data in image_bytes:
         digest.update(hashlib.sha256(data).digest())
+    for document in documents[1:]:
+        digest.update(hashlib.sha256(document).digest())
     edition_id = digest.hexdigest()[:16]
     base = f"books/{book.id}/editions/{edition_id}"
 
@@ -116,7 +131,12 @@ def build_plan(book):
         )
         for scene, scene_doc, data in zip(book.scenes, edition_doc["scenes"], image_bytes)
     ]
-    edition = StoredObject(f"{base}/edition.json", edition_bytes, JSON_TYPE, SHORT, True)
+    editions = [
+        StoredObject(
+            f"{base}/{edition_name(position, language)}", document, JSON_TYPE, SHORT, True
+        )
+        for position, (language, document) in enumerate(zip(languages, documents))
+    ]
 
     cover_bytes = book.cover.path.read_bytes()
     cover_key = (
@@ -136,6 +156,15 @@ def build_plan(book):
         True,
     )
 
+    entries = [
+        {
+            "language": language.language,
+            "title": language.title,
+            "summary": language.summary,
+            "edition": {"id": edition_id, "key": obj.key, "scenes": len(language.scenes)},
+        }
+        for language, obj in zip(languages, editions)
+    ]
     record = {
         "schema_version": 1,
         "id": book.id,
@@ -145,9 +174,10 @@ def build_plan(book):
         "language": book.language,
         "summary": book.summary,
         "cover": {"key": cover_key, "width": book.cover.width, "height": book.cover.height},
-        "edition": {"id": edition_id, "key": edition.key, "scenes": len(book.scenes)},
+        "edition": entries[0]["edition"],
+        "languages": entries,
     }
-    return Plan(archive, images, edition, cover, record)
+    return Plan(archive, images, editions, cover, record)
 
 
 def record_key(book_id):
