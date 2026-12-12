@@ -37,7 +37,7 @@
 
 ## 6. Integration
 
-- [ ] 6.1 Publish the fixture to production R2 and verify home, book, reader pages and media on the live domains, and that no private file is reachable on `libra-media.zifter.dev`
+6.1 (publish the fixture to production R2 through the S3 API) moved to change `add-keychain-credentials` task 2.1: it needs an owner-created R2 token. The live pages, media domain and 404 for private files were verified with the fixture uploaded by Wrangler.
 - [x] 6.2 Run `openspec validate --strict add-walking-skeleton` and verify it passes
 
 ## Workflow follow-up
