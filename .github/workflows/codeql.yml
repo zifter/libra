@@ -34,3 +34,6 @@ jobs:
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
+          # Code scanning needs a public repository (or GitHub Advanced Security):
+          # analyse but skip the upload while the repository is private.
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}

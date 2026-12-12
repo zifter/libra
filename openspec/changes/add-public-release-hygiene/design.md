@@ -48,9 +48,9 @@ immutable `Cache-Control` rule for `/_astro/*`.
 CodeQL runs for `actions`, `javascript-typescript` and `python` with
 `build-mode: none` and `security-extended` queries on PRs, pushes to `main`
 and weekly. Advanced setup keeps the configuration reviewable in git. Code
-scanning on a private repository needs GitHub Advanced Security, so until the
-repository is public the upload step may fail; that resolves itself when it
-becomes public.
+scanning on a private repository needs GitHub Advanced Security, so while the
+repository is private the analysis runs but the SARIF upload is skipped
+(`upload: never`); alerts appear once the repository is public.
 
 ### Supply chain
 All actions are pinned to full commit SHAs with the version in a comment, at
