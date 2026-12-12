@@ -8,5 +8,7 @@ export default defineConfig({
   trailingSlash: "never",
   // No sessions: the site is read-only, so no KV namespace is provisioned.
   session: false,
+  // Stylesheets as files so the CSP can forbid inline styles (style-src 'self').
+  build: { inlineStylesheets: "never" },
   adapter: cloudflare({ imageService: "passthrough" }),
 });

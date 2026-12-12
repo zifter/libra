@@ -47,7 +47,7 @@ jobs:
           BOOK: ${{ inputs.book }}
           DRY_RUN: ${{ inputs.dry_run }}
           LIBRA_KIT_DIR: ${{ runner.temp }}/kit
-          LIBRA_R2_ENDPOINT: ${{ vars.LIBRA_R2_ENDPOINT }}
+          LIBRA_R2_ENDPOINT: ${{ secrets.LIBRA_R2_ENDPOINT || vars.LIBRA_R2_ENDPOINT }}
           LIBRA_R2_ACCESS_KEY_ID: ${{ secrets.LIBRA_R2_ACCESS_KEY_ID }}
           LIBRA_R2_SECRET_ACCESS_KEY: ${{ secrets.LIBRA_R2_SECRET_ACCESS_KEY }}
         run: |

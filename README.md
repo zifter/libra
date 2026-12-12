@@ -47,8 +47,8 @@ only):
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account id |
-| `LIBRA_R2_ENDPOINT` | variable | `https://<account-id>.r2.cloudflarestorage.com` |
+| `CLOUDFLARE_ACCOUNT_ID` | secret | Cloudflare account id (a secret so it is masked in public Actions logs) |
+| `LIBRA_R2_ENDPOINT` | secret | `https://<account-id>.r2.cloudflarestorage.com` (contains the account id) |
 | `CLOUDFLARE_API_TOKEN` | secret | API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `zifter.dev` |
 | `LIBRA_R2_ACCESS_KEY_ID` | secret | Access Key ID of the R2 token (Object Read & Write on `libra-books`, `libra-sources`) |
 | `LIBRA_R2_SECRET_ACCESS_KEY` | secret | Secret Access Key of the same R2 token |
@@ -79,3 +79,16 @@ remains possible but should be the exception.
    ```
 
 The book appears on the site within a minute (page cache), without a deploy.
+
+## Licence and book content
+
+The code in this repository is released under the [MIT licence](LICENSE).
+
+The books shown on the site — their texts and illustrations — are generated
+with AI (via storybook-kit) and are **not** covered by the MIT licence. The
+same applies to the fixture book in `fixtures/`, the only book content in this
+repository, which exists for tests. All rights to book content are reserved;
+do not reuse it on the assumption that it is MIT-licensed.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
+[SECURITY.md](SECURITY.md) to report a vulnerability.
