@@ -33,4 +33,20 @@ npx wrangler dev -c dist/server/wrangler.json --persist-to .wrangler/state \
   `wrangler dev` and checks pages, headers and metadata.
 - `npm run check` — types.
 
-Deploy: `npm run deploy` (Wrangler must be logged in to the account).
+## Security headers
+
+`src/middleware.ts` adds a Content-Security-Policy (no inline script or style;
+images from the site and the `MEDIA_BASE_URL` origin), `X-Content-Type-Options`,
+`Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` and, over HTTPS,
+`Strict-Transport-Security` to every Worker response. Static assets get the
+same from `public/_headers`. Stylesheets are emitted as files
+(`build.inlineStylesheets: "never"`) so the CSP can stay strict; adding an
+inline `<script>` or `style=""` will be blocked by the browser.
+
+## Deploy
+
+`npm run deploy` with Wrangler logged in to the account (`wrangler login`).
+The account ID is deliberately not in `wrangler.jsonc`; set
+`CLOUDFLARE_ACCOUNT_ID` in the environment if the login has several accounts.
+CI deploys, if added, take `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+from GitHub Secrets.

@@ -116,3 +116,37 @@ describe("delivery", () => {
     expect(status).toBe(404);
   });
 });
+
+describe("security headers", () => {
+  const hardening = {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "DENY",
+  };
+
+  it("pages carry CSP and hardening headers, without HSTS over HTTP", async () => {
+    for (const path of ["/", "/books/moon-lantern/read", "/no-such-page", "/robots.txt", "/sitemap.xml"]) {
+      const { headers } = await get(path);
+      for (const [name, value] of Object.entries(hardening)) expect(headers.get(name), `${path} ${name}`).toBe(value);
+      expect(headers.get("permissions-policy"), path).toContain("camera=()");
+      const csp = headers.get("content-security-policy") ?? "";
+      expect(csp, path).toContain("default-src 'self'");
+      expect(csp, path).toContain("img-src 'self' https://libra-media.zifter.dev");
+      expect(csp, path).not.toMatch(/unsafe-(inline|eval)/);
+      expect(headers.get("strict-transport-security"), path).toBeNull();
+    }
+  });
+
+  it("pages load stylesheets as files, not inline", async () => {
+    const { body } = await get("/books/moon-lantern/read");
+    expect(body).not.toContain("<style");
+    expect(body).not.toMatch(/ style="/);
+    expect(body).toMatch(/<link rel="stylesheet" href="\/_astro\/[^"]+\.css"/);
+  });
+
+  it("static assets carry hardening headers", async () => {
+    const { status, headers } = await get("/favicon.svg");
+    expect(status).toBe(200);
+    for (const [name, value] of Object.entries(hardening)) expect(headers.get(name), name).toBe(value);
+  });
+});

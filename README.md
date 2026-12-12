@@ -79,3 +79,16 @@ remains possible but should be the exception.
    ```
 
 The book appears on the site within a minute (page cache), without a deploy.
+
+## Licence and book content
+
+The code in this repository is released under the [MIT licence](LICENSE).
+
+The books shown on the site — their texts and illustrations — are generated
+with AI (via storybook-kit) and are **not** covered by the MIT licence. The
+same applies to the fixture book in `fixtures/`, the only book content in this
+repository, which exists for tests. All rights to book content are reserved;
+do not reuse it on the assumption that it is MIT-licensed.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
+[SECURITY.md](SECURITY.md) to report a vulnerability.

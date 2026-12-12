@@ -1,0 +1,26 @@
+# gitleaks configuration: the built-in rules plus a narrow allow-list.
+# Run locally with `gitleaks git .` / `gitleaks dir .` or through pre-commit.
+title = "libra"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated or third-party files: lockfile integrity hashes and Wrangler's generated runtime types (example hashes in doc comments)"
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)uv\.lock$''',
+  '''^site/worker-configuration\.d\.ts$''',
+]
+
+[[allowlists]]
+description = "Fixture book images are binary test data, not credentials"
+paths = [
+  '''^fixtures/library/[^/]+/.+\.(jpg|jpeg|png|webp)$''',
+]
+
+[[allowlists]]
+description = "Git-ignored build output and dependencies (only matters for local `gitleaks dir`)"
+paths = [
+  '''(^|/)(node_modules|dist|\.astro|\.wrangler|\.venv|\.local-r2)/''',
+]
