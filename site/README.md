@@ -48,5 +48,5 @@ inline `<script>` or `style=""` will be blocked by the browser.
 `npm run deploy` with Wrangler logged in to the account (`wrangler login`).
 The account ID is deliberately not in `wrangler.jsonc`; set
 `CLOUDFLARE_ACCOUNT_ID` in the environment if the login has several accounts.
-CI deploys, if added, take `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
-from GitHub Secrets.
+The *Deploy site* workflow takes `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` from GitHub Secrets of the `production` environment.

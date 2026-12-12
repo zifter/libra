@@ -47,8 +47,8 @@ only):
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account id |
-| `LIBRA_R2_ENDPOINT` | variable | `https://<account-id>.r2.cloudflarestorage.com` |
+| `CLOUDFLARE_ACCOUNT_ID` | secret | Cloudflare account id (a secret so it is masked in public Actions logs) |
+| `LIBRA_R2_ENDPOINT` | secret | `https://<account-id>.r2.cloudflarestorage.com` (contains the account id) |
 | `CLOUDFLARE_API_TOKEN` | secret | API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `zifter.dev` |
 | `LIBRA_R2_ACCESS_KEY_ID` | secret | Access Key ID of the R2 token (Object Read & Write on `libra-books`, `libra-sources`) |
 | `LIBRA_R2_SECRET_ACCESS_KEY` | secret | Secret Access Key of the same R2 token |

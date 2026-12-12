@@ -34,6 +34,10 @@ The repository MUST NOT contain credentials, Cloudflare account or zone identifi
 - **WHEN** `site/wrangler.jsonc` is read
 - **THEN** it has no `account_id`; the account comes from the deployer's login or the `CLOUDFLARE_ACCOUNT_ID` environment variable
 
+#### Scenario: Account identifier in CI
+- **WHEN** a deploy or publish workflow needs the Cloudflare account ID or the R2 endpoint
+- **THEN** it reads them from GitHub Secrets so they are masked in the public run log
+
 #### Scenario: Ignored local files
 - **WHEN** a developer creates `.env`, `site/.dev.vars` or `site/.wrangler/`
 - **THEN** `git status` does not list them as untracked

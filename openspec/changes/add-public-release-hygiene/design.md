@@ -27,8 +27,11 @@ A Cloudflare account ID is not a credential, but it identifies the account
 and is useful for targeted phishing and API enumeration, and the project rule
 is "never specify account identifiers". Wrangler resolves the account from
 `wrangler login` or `CLOUDFLARE_ACCOUNT_ID`, so nothing is lost by omitting
-it. A future CI deploy reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`
-from GitHub Secrets of a protected environment.
+it. The deploy and publish workflows (add-github-deploy) read the account ID
+and the R2 endpoint, which contains it, as `secrets.X || vars.X`: secrets are
+masked in Actions logs, which become public with the repository, while the
+fallback keeps deploys working until the owner moves the values from
+environment variables to secrets (step in `docs/public-release.md`).
 
 ### Strict CSP without nonces
 Pages ship no scripts, so `script-src 'self'` with no `'unsafe-inline'` costs

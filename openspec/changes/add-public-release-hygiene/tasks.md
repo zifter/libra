@@ -11,6 +11,7 @@
 
 - [x] 2.1 Check tracked files and history for account/zone IDs, tokens, local paths, personal emails and non-fixture books
 - [x] 2.2 Keep `account_id` out of `wrangler.jsonc`; document `wrangler login` / `CLOUDFLARE_ACCOUNT_ID` and GitHub Secrets for CI
+- [x] 2.4 Read the account ID and R2 endpoint as secrets (fallback to variables) in deploy/publish workflows; add the variables→secrets move and old-log cleanup to the opening checklist
 - [x] 2.3 Extend `.gitignore` (`.dev.vars.*`, keys) and remove the stray empty `site/x`
 
 ## 3. Repository documents

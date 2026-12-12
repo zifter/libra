@@ -12,6 +12,27 @@ code in this repository. Commands use the GitHub CLI as the repository owner.
 - [ ] Only `main` (and branches you are happy to publish) exist on GitHub;
       delete stale remote branches first:
       `git ls-remote --heads origin`.
+- [ ] Move the account ID from environment variables to secrets (the
+      workflows read `secrets.X || vars.X`, so this needs no code change):
+
+      ```sh
+      gh secret set CLOUDFLARE_ACCOUNT_ID -R zifter/libra --env production
+      gh secret set LIBRA_R2_ENDPOINT     -R zifter/libra --env production
+      gh variable delete CLOUDFLARE_ACCOUNT_ID -R zifter/libra --env production
+      gh variable delete LIBRA_R2_ENDPOINT     -R zifter/libra --env production
+      ```
+
+- [ ] Delete workflow runs whose logs show the account ID unmasked (they
+      become public with the repository). At the time of writing that is the
+      *Deploy site* run `48938824682`; re-check any deploy/publish run made
+      before the move above:
+
+      ```sh
+      gh run list -R zifter/libra -w "Deploy site"
+      gh run list -R zifter/libra -w "Publish book"
+      gh run delete <run-id> -R zifter/libra
+      ```
+
 - [ ] Never push local tool refs (for example `refs/orca/*` checkpoints):
       they may contain ignored files such as `.wrangler/` caches. Push only
       branches.
@@ -114,10 +135,10 @@ gh api -X PUT repos/zifter/libra/actions/permissions/fork-pr-contributor-approva
 
 ## Cloudflare credentials
 
-The Cloudflare account ID is not stored in `site/wrangler.jsonc`. Manual
-deploys use `wrangler login`; Wrangler resolves the account from the login
-(or `CLOUDFLARE_ACCOUNT_ID` when the login has several accounts). If CI
-deployment is added later, store `CLOUDFLARE_API_TOKEN` (Workers deploy scope
-for this account only) and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets
-of a protected `production` environment. R2 publishing credentials
-(`LIBRA_R2_*`) stay on the owner's machine and are never added to GitHub.
+The Cloudflare account ID is not stored in the repository (`site/wrangler.jsonc`
+has no `account_id`). Manual deploys use `wrangler login`. The *Deploy site* and
+*Publish book* workflows read everything from the GitHub environment
+`production`, and the account ID must be a **secret**, not a variable: Actions
+logs of a public repository are public, and variables are printed unmasked
+(the step's `env:` block is echoed in the log). R2 publishing from the laptop
+keeps credentials in the macOS Keychain.
