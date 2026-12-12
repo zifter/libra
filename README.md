@@ -36,19 +36,13 @@ Do not edit `openspec/specs/` by hand; specs come from archived deltas.
 
 ## Publishing a book (owner)
 
-1. Create an R2 API token (Cloudflare dashboard → R2 → Manage API tokens →
-   *Object Read & Write*, restricted to the buckets `libra-books` and
-   `libra-sources`). Keep the access key and secret outside the repository,
-   for example in a password manager or a git-ignored `.env`.
-2. Export the variables (the endpoint is
-   `https://<account-id>.r2.cloudflarestorage.com`):
-
-   ```sh
-   export LIBRA_R2_ENDPOINT=...
-   export LIBRA_R2_ACCESS_KEY_ID=...
-   export LIBRA_R2_SECRET_ACCESS_KEY=...
-   export LIBRA_KIT_DIR=~/proj/storybook-kit   # checked out at the commit in publish/kit.lock.json
-   ```
+1. R2 credentials (an R2 API token with *Object Read & Write* on
+   `libra-books` and `libra-sources` only) live in the macOS login Keychain
+   under the service `libra-r2`, never in the repository; see
+   [publish/README.md#credentials](publish/README.md#credentials).
+   `publish/bin/libra-publish-keychain` loads them and runs `libra-publish`.
+2. Point `LIBRA_KIT_DIR` at a storybook-kit checkout at the commit in
+   `publish/kit.lock.json`.
 
 3. In the book, build an external-assets edition with the kit and point
    `artifacts.edition` at it; fill `genre`, `age`, `language`, `summary` and
@@ -56,10 +50,9 @@ Do not edit `openspec/specs/` by hand; specs come from archived deltas.
 4. Publish:
 
    ```sh
-   cd publish
-   uv run libra-publish check   ~/proj/storybook-kit/library/<id>
-   uv run libra-publish publish ~/proj/storybook-kit/library/<id> --dry-run
-   uv run libra-publish publish ~/proj/storybook-kit/library/<id>
+   publish/bin/libra-publish-keychain check   ~/proj/storybook-kit/library/<id>
+   publish/bin/libra-publish-keychain publish ~/proj/storybook-kit/library/<id> --dry-run
+   publish/bin/libra-publish-keychain publish ~/proj/storybook-kit/library/<id>
    ```
 
 The book appears on the site within a minute (page cache), without a deploy.
