@@ -45,6 +45,19 @@ class PublishTest(BookCase):
         index = json.loads(self.books.get("catalog/index.json"))
         self.assertEqual([book["id"] for book in index["books"]], ["moon-lantern"])
 
+    def test_publish_stores_every_language_once(self):
+        record = self.run_publish()
+        folder = record["edition"]["key"].rsplit("/", 1)[0]
+        keys = sorted(key for key, _ in self.books.list(folder + "/"))
+        self.assertEqual(
+            [key[len(folder) + 1:] for key in keys],
+            ["edition.en.json", "edition.json", "images/S01.jpg", "images/S02.jpg", "images/S03.jpg"],
+        )
+        self.assertEqual(self.record()["languages"][1]["edition"]["key"], f"{folder}/edition.en.json")
+        index = json.loads(self.books.get("catalog/index.json"))
+        self.assertEqual(len(index["books"]), 1)
+        self.assertEqual([entry["language"] for entry in index["books"][0]["languages"]], ["ru", "en"])
+
     def test_no_private_material_in_public_bucket(self):
         self.run_publish()
         for key, _ in self.books.list(""):

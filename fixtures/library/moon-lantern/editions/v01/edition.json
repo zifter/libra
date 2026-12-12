@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "moon-lantern",
+  "language": "ru",
   "title": "Лунный фонарик",
   "credit": "Фикстура Libra",
   "html": "index.html",
@@ -39,6 +40,12 @@
       "image": "images/S03.jpg",
       "width": 800,
       "height": 600
+    }
+  ],
+  "translations": [
+    {
+      "language": "en",
+      "edition": "edition.en.json"
     }
   ]
 }

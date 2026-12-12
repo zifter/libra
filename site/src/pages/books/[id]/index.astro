@@ -1,19 +1,26 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import LanguageSwitcher from "../../../components/LanguageSwitcher.astro";
 import NotFound from "../../../components/NotFound.astro";
-import { ageLabel, genreName, getBook, languageName } from "../../../lib/catalog";
+import { ageLabel, genreName, getBook, languageName, languageView } from "../../../lib/catalog";
 import { absoluteMedia, books, media } from "../../../lib/site";
 
 const book = await getBook(books(), Astro.params.id ?? "");
+const view = book ? languageView(book, Astro.url, Astro.request.headers.get("accept-language"), "about") : null;
+if (view && "redirect" in view) {
+  return new Response(null, { status: 302, headers: { Location: view.redirect, Vary: "Accept-Language" } });
+}
 if (!book) Astro.response.status = 404;
+if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accept-Language");
 ---
 
 {
-  book ? (
+  book && view ? (
     <Base
-      title={book.title}
-      description={book.summary}
-      path={`/books/${book.id}`}
+      title={view.language.title}
+      description={view.language.summary}
+      path={view.path}
+      alternates={view.alternates}
       ogType="book"
       ogImage={absoluteMedia(book.cover.key, Astro.url)}
     >
@@ -23,21 +30,22 @@ if (!book) Astro.response.status = 404;
           src={media(book.cover.key)}
           width={book.cover.width}
           height={book.cover.height}
-          alt={`Обложка книги «${book.title}»`}
+          alt={`Обложка книги «${view.language.title}»`}
           fetchpriority="high"
         />
         <div class="about">
-          <h1 lang={book.language}>{book.title}</h1>
+          <LanguageSwitcher languages={view.languages} current={view.language.language} href={(language) => view.link(language)} />
+          <h1 lang={view.language.language}>{view.language.title}</h1>
           <dl>
             <dt>Жанр</dt>
             <dd>{genreName(book.genre)}</dd>
             <dt>Возраст</dt>
             <dd>{ageLabel(book.age)}</dd>
             <dt>Язык</dt>
-            <dd>{languageName(book.language)}</dd>
+            <dd>{languageName(view.language.language)}</dd>
           </dl>
-          <p class="summary" lang={book.language}>{book.summary}</p>
-          <a class="read" href={`/books/${book.id}/read`}>Читать</a>
+          <p class="summary" lang={view.language.language}>{view.language.summary}</p>
+          <a class="read" href={view.link(view.language.language, "read")}>Читать</a>
         </div>
       </main>
     </Base>

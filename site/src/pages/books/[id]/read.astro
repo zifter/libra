@@ -1,44 +1,54 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import LanguageSwitcher from "../../../components/LanguageSwitcher.astro";
 import NotFound from "../../../components/NotFound.astro";
-import { getBook, getEdition, sceneImageKey } from "../../../lib/catalog";
+import { getBook, getEdition, languageView, sceneImageKey } from "../../../lib/catalog";
 import { absoluteMedia, books, media } from "../../../lib/site";
 
 const bucket = books();
 const book = await getBook(bucket, Astro.params.id ?? "");
-const edition = book ? await getEdition(bucket, book) : null;
+const view = book ? languageView(book, Astro.url, Astro.request.headers.get("accept-language"), "read") : null;
+if (view && "redirect" in view) {
+  return new Response(null, { status: 302, headers: { Location: view.redirect, Vary: "Accept-Language" } });
+}
+const edition = book && view ? await getEdition(bucket, book, view.language) : null;
 if (!book) Astro.response.status = 404;
 else if (!edition) Astro.response.status = 503;
+if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accept-Language");
 
 const scenes = (edition?.scenes ?? []).map((scene, position) => {
-  const key = book ? sceneImageKey(book, scene) : null;
+  const key = view ? sceneImageKey(view.language.edition, scene) : null;
   return { ...scene, src: key ? media(key) : null, eager: position === 0 };
 });
 ---
 
 {
-  !book ? (
+  !book || !view ? (
     <NotFound />
   ) : !edition ? (
-    <Base title={book.title} description={book.summary} path={`/books/${book.id}/read`} noindex>
+    <Base title={view.language.title} description={view.language.summary} path={view.path} noindex>
       <main>
-        <h1>{book.title}</h1>
+        <h1 lang={view.language.language}>{view.language.title}</h1>
         <p>Книга временно недоступна. Попробуйте открыть её чуть позже.</p>
       </main>
     </Base>
   ) : (
     <Base
-      title={`${book.title}: читать`}
-      description={book.summary}
-      path={`/books/${book.id}/read`}
+      title={`${view.language.title}: читать`}
+      description={view.language.summary}
+      path={view.path}
+      alternates={view.alternates}
       ogType="book"
       ogImage={absoluteMedia(book.cover.key, Astro.url)}
     >
-      <main class="reader" lang={book.language}>
+      <main class="reader" lang={view.language.language}>
         <header class="reader-head">
           <p class="back" lang="ru">
-            <a href={`/books/${book.id}`}>← О книге</a>
+            <a href={view.link(view.language.language, "about")}>← О книге</a>
           </p>
+          <div lang="ru">
+            <LanguageSwitcher languages={view.languages} current={view.language.language} href={(language) => view.link(language)} />
+          </div>
           <h1>{edition.title}</h1>
           {edition.credit && <p class="credit">{edition.credit}</p>}
         </header>

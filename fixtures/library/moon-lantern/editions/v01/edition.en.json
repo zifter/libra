@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "moon-lantern",
+  "language": "en",
+  "title": "The Moon Lantern",
+  "credit": "Libra fixture",
+  "html": "index.en.html",
+  "scenes": [
+    {
+      "id": "S01",
+      "heading": "A Find in the Attic",
+      "alt": "A girl with a lantern in the attic",
+      "paragraphs": [
+        "One evening Asya climbed up to the attic and found an old lantern.",
+        "It did not shine yellow but silver, just like the moon."
+      ],
+      "image": "images/S01.jpg",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "id": "S02",
+      "heading": "A Night Without the Moon",
+      "alt": "A dark sky above the roofs",
+      "paragraphs": [
+        "That night the moon did not rise. The sky above the town was dark and empty."
+      ],
+      "image": "images/S02.jpg",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "id": "S03",
+      "heading": "The Moon Comes Back",
+      "alt": "The moon above the hills at dawn",
+      "paragraphs": [
+        "Asya held the lantern up high, and the silver light rose into the sky.",
+        "The moon went back to its place, and the lantern quietly went out until the next night."
+      ],
+      "image": "images/S03.jpg",
+      "width": 800,
+      "height": 600
+    }
+  ]
+}

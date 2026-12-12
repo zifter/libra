@@ -8,9 +8,19 @@ interface Props {
   ogType?: string;
   ogImage?: string;
   noindex?: boolean;
+  /** Language versions of this page: hreflang (a tag or x-default) and path. */
+  alternates?: { hreflang: string; path: string }[];
 }
 
-const { title, description, path, ogType = "website", ogImage, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  ogType = "website",
+  ogImage,
+  noindex = false,
+  alternates = [],
+} = Astro.props;
 const url = canonical(path);
 const fullTitle = title === SITE_NAME ? title : `${title} — ${SITE_NAME}`;
 ---
@@ -23,6 +33,9 @@ const fullTitle = title === SITE_NAME ? title : `${title} — ${SITE_NAME}`;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={canonical(alternate.path)} />
+    ))}
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />

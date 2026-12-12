@@ -15,6 +15,52 @@ class ReadinessTest(BookCase):
         self.assertEqual([scene.id for scene in book.scenes], ["S01", "S02", "S03"])
         self.assertEqual((book.cover.width, book.cover.height), (600, 800))
 
+    def test_fixture_translation_is_ready(self):
+        book = check_book(self.book, GENRES)
+        self.assertEqual([language.language for language in book.languages], ["ru", "en"])
+        english = book.languages[1]
+        self.assertEqual((english.title, english.edition_title), ("The Moon Lantern", "The Moon Lantern"))
+        self.assertEqual([scene.id for scene in english.scenes], ["S01", "S02", "S03"])
+
+    def edit_translation(self, **changes):
+        data = self.edit_project()
+        entry = data["translations"][0]
+        for key, value in changes.items():
+            if value is None:
+                entry.pop(key, None)
+            else:
+                entry[key] = value
+        self.edit_project(translations=data["translations"])
+
+    def test_translation_must_share_illustrations(self):
+        def swap(edition):
+            edition["scenes"][1]["image"] = "images/S03.jpg"
+        self.edit_edition(swap, "edition.en.json")
+        self.assertTrue(any(
+            p.startswith("translation en:") and "S02" in p and "differs from the primary" in p
+            for p in self.problems()
+        ))
+
+    def test_translation_scenes_must_match(self):
+        self.edit_edition(lambda edition: edition["scenes"].pop(1), "edition.en.json")
+        self.assertTrue(any("translation en: scenes S01 S03 differ" in p for p in self.problems()))
+
+    def test_translation_without_edition_and_summary(self):
+        self.edit_translation(edition=None, summary=None)
+        problems = self.problems()
+        self.assertIn("translation en: summary: missing", problems)
+        self.assertTrue(any(p.startswith("translation en: edition: missing") for p in problems))
+
+    def test_translation_language_must_be_new_and_valid(self):
+        for language in ("ru", "EN", None):
+            with self.subTest(language=language):
+                self.edit_translation(language=language)
+                self.assertTrue(any("language" in p for p in self.problems()))
+
+    def test_translation_edition_outside_book(self):
+        self.edit_translation(edition="../other/edition.json")
+        self.assertTrue(any("translation en: edition" in p and "outside" in p for p in self.problems()))
+
     def test_reports_all_problems_together(self):
         data = self.edit_project(genre="cyberpunk")
         data["artifacts"].pop("cover")

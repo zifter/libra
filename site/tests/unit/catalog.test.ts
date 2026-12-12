@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptedLanguages,
   ageLabel,
+  bookLanguages,
+  bookPath,
+  languageView,
+  negotiateLanguage,
+  shelfCards,
   type BookRecord,
   genreName,
   GENRES,
@@ -119,15 +125,109 @@ describe("urls", () => {
   it("resolves scene images inside the edition folder only", () => {
     const record = book("moon", "Moon", "fairy-tale");
     const scene = { id: "S01", heading: "", alt: "", paragraphs: [], width: 1, height: 1 };
-    expect(sceneImageKey(record, { ...scene, image: "images/S01.jpg" })).toBe(
+    expect(sceneImageKey(record.edition, { ...scene, image: "images/S01.jpg" })).toBe(
       "books/moon/editions/e1/images/S01.jpg",
     );
-    expect(sceneImageKey(record, { ...scene, image: "../../covers/abc.jpg" })).toBeNull();
-    expect(sceneImageKey(record, { ...scene, image: null })).toBeNull();
+    expect(sceneImageKey(record.edition, { ...scene, image: "../../covers/abc.jpg" })).toBeNull();
+    expect(sceneImageKey(record.edition, { ...scene, image: null })).toBeNull();
   });
 
   it("formats ages", () => {
     expect(ageLabel("4+")).toBe("4+");
     expect(ageLabel("3-6")).toBe("3–6 лет");
+  });
+});
+
+function bilingual(): BookRecord {
+  const record = book("moon", "Луна", "fairy-tale");
+  const en = { id: "e1", key: "books/moon/editions/e1/edition.en.json", scenes: 1 };
+  record.languages = [
+    { language: "ru", title: "Луна", summary: "s", edition: record.edition },
+    { language: "en", title: "Moon", summary: "e", edition: en },
+  ];
+  return record;
+}
+
+describe("languages", () => {
+  it("treats a record without languages as one language", () => {
+    const record = book("moon", "Луна", "fairy-tale");
+    expect(bookLanguages(record)).toEqual([
+      { language: "ru", title: "Луна", summary: "s", edition: record.edition },
+    ]);
+    expect(bookLanguages(bilingual()).map((l) => l.language)).toEqual(["ru", "en"]);
+  });
+
+  it("orders Accept-Language ranges by quality", () => {
+    expect(acceptedLanguages("de;q=0.5, en-US, en;q=0.9, *;q=0.1, fr;q=0")).toEqual(["en-us", "en", "de"]);
+    expect(acceptedLanguages(null)).toEqual([]);
+  });
+
+  it("negotiates exact tags first, then the same primary subtag", () => {
+    expect(negotiateLanguage(["ru", "en"], "en-US,en;q=0.9")).toBe("en");
+    expect(negotiateLanguage(["ru", "en-GB"], "en-US")).toBe("en-GB");
+    expect(negotiateLanguage(["ru", "en"], "de, ru;q=0.5")).toBe("ru");
+    expect(negotiateLanguage(["ru", "en"], "de")).toBeNull();
+    expect(negotiateLanguage(["ru", "en"], "")).toBeNull();
+  });
+
+  it("builds language paths with the primary at the bare URL", () => {
+    const record = bilingual();
+    expect(bookPath(record, "ru")).toBe("/books/moon");
+    expect(bookPath(record, "ru", "read", true)).toBe("/books/moon/read?lang=ru");
+    expect(bookPath(record, "en", "read")).toBe("/books/moon/read?lang=en");
+    expect(bookPath(record, null)).toBe("/books/moon");
+  });
+
+  it("redirects a bare URL to the visitor's language and shows explicit languages", () => {
+    const record = bilingual();
+    const at = (path: string) => new URL(`https://libra.zifter.dev${path}`);
+    expect(languageView(record, at("/books/moon"), "en-US,en;q=0.8", "about")).toEqual({ redirect: "/books/moon?lang=en" });
+    expect(languageView(record, at("/books/moon/read?lang=fr"), null, "read")).toEqual({ redirect: "/books/moon/read" });
+    const russian = languageView(record, at("/books/moon"), "de", "about");
+    if ("redirect" in russian) throw new Error("unexpected redirect");
+    expect(russian.language.language).toBe("ru");
+    expect(russian.path).toBe("/books/moon");
+    expect(russian.link("en")).toBe("/books/moon?lang=en");
+    expect(russian.link("ru", "read")).toBe("/books/moon/read");
+    expect(russian.alternates).toEqual([
+      { hreflang: "ru", path: "/books/moon" },
+      { hreflang: "en", path: "/books/moon?lang=en" },
+      { hreflang: "x-default", path: "/books/moon" },
+    ]);
+    const english = languageView(record, at("/books/moon/read?lang=en"), "ru", "read");
+    if ("redirect" in english) throw new Error("unexpected redirect");
+    expect(english.language.title).toBe("Moon");
+    expect(english.path).toBe("/books/moon/read?lang=en");
+    expect(english.link("ru")).toBe("/books/moon/read?lang=ru");
+    const explicitPrimary = languageView(record, at("/books/moon?lang=ru"), "en", "about");
+    if ("redirect" in explicitPrimary) throw new Error("unexpected redirect");
+    expect(explicitPrimary.path).toBe("/books/moon");
+    expect(explicitPrimary.link("ru", "read")).toBe("/books/moon/read?lang=ru");
+  });
+
+  it("keeps single-language books free of alternates and redirects", () => {
+    const record = book("moon", "Луна", "fairy-tale");
+    const view = languageView(record, new URL("https://x/books/moon"), "en", "about");
+    if ("redirect" in view) throw new Error("unexpected redirect");
+    expect(view.alternates).toEqual([]);
+    expect(view.link("ru", "read")).toBe("/books/moon/read");
+  });
+
+  it("reads the edition of the chosen language", async () => {
+    const record = bilingual();
+    const english = { schema_version: 1, id: "moon", language: "en", title: "Moon", credit: "", scenes: [] };
+    const store = bucket({ "books/moon/editions/e1/edition.en.json": english });
+    expect(await getEdition(store, record, bookLanguages(record)[1])).toEqual(english);
+    const foreign = { ...bookLanguages(record)[1], edition: { id: "x", key: "books/other/edition.json", scenes: 1 } };
+    expect(await getEdition(store, record, foreign)).toBeNull();
+  });
+
+  it("shows one card per book in the visitor's language", () => {
+    const cards = shelfCards([bilingual(), book("cat", "Кот", "animals")], "en");
+    expect(cards.map((c) => [c.title, c.href, c.codes])).toEqual([
+      ["Moon", "/books/moon?lang=en", ["ru", "en"]],
+      ["Кот", "/books/cat", ["ru"]],
+    ]);
+    expect(shelfCards([bilingual()], null)[0]).toMatchObject({ title: "Луна", href: "/books/moon", language: "ru" });
   });
 });
