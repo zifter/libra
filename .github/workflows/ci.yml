@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  openspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx -y @fission-ai/openspec@2.4.0 validate --all --strict
+
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Check out the pinned storybook-kit
+        run: |
+          repo=$(jq -r .repository publish/kit.lock.json)
+          commit=$(jq -r .commit publish/kit.lock.json)
+          git clone --quiet "$repo" "$RUNNER_TEMP/kit"
+          git -C "$RUNNER_TEMP/kit" checkout --quiet "$commit"
+      - name: Unit and kit integration tests
+        working-directory: publish
+        env:
+          LIBRA_KIT_DIR: ${{ runner.temp }}/kit
+        run: uv run --python 3.12 python -m unittest discover -s tests -t . -v
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+      - name: Check out the pinned storybook-kit
+        run: |
+          git clone --quiet "$(jq -r .repository publish/kit.lock.json)" "$RUNNER_TEMP/kit"
+          git -C "$RUNNER_TEMP/kit" checkout --quiet "$(jq -r .commit publish/kit.lock.json)"
+      - run: npm ci
+        working-directory: site
+      - run: npm run check
+        working-directory: site
+      - run: npm test
+        working-directory: site
+      - name: Publish the fixture to a local store
+        working-directory: publish
+        run: uv run --python 3.12 libra-publish --kit-dir "$RUNNER_TEMP/kit" --store-dir ../site/.local-r2 publish ../fixtures/library/moon-lantern
+      - run: npm run test:integration
+        working-directory: site

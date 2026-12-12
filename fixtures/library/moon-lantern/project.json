@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "moon-lantern",
+  "title": "Лунный фонарик",
+  "genre": "fairy-tale",
+  "age": "4+",
+  "language": "ru",
+  "summary": "Девочка Ася находит на чердаке фонарик, который светит лунным светом. Вместе с ним она отправляется вернуть луну на небо.",
+  "artifacts": {
+    "brief": "story.md",
+    "manuscript": "manuscript/v01.md",
+    "cover": "illustrations/cover.jpg",
+    "edition": "editions/v01/edition.json"
+  }
+}
