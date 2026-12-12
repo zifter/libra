@@ -10,7 +10,7 @@
 ## 2. Verification after the owner sets the secrets
 
 - [ ] 2.1 Run the deploy workflow on `main` and verify it deploys and the smoke test passes
-- [ ] 2.2 Run the publish workflow with the fixture (dry run, then real) and verify `libra-sources` holds the archive and private files are 404 on `libra-media.zifter.dev`
+- [x] 2.2 Run the publish workflow with the fixture (dry run, then real) and verify `libra-sources` holds the archive and private files are 404 on `libra-media.zifter.dev`
 - [x] 2.3 Run `openspec validate --all --strict` and verify it passes
 
 ## Workflow follow-up
