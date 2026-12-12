@@ -32,7 +32,30 @@ Do not edit `openspec/specs/` by hand; specs come from archived deltas.
 | --- | --- |
 | R2 `libra-books` | Public via custom domain `libra-media.zifter.dev` only; r2.dev URL disabled. |
 | R2 `libra-sources` | Private: no custom domain, r2.dev disabled, not bound to the Worker. |
-| Worker `libra` | Custom domain `libra.zifter.dev`; binding `BOOKS` → `libra-books`. Deploy: `cd site && npm run deploy`. |
+| Worker `libra` | Custom domain `libra.zifter.dev`; binding `BOOKS` → `libra-books`. Deployed by GitHub Actions (below). |
+
+## Deploy and publish from GitHub
+
+- **Deploy site** (`.github/workflows/deploy.yml`): every push to `main` that
+  touches `site/` or `catalog/genres.json`, or by hand. Tests, builds,
+  `wrangler deploy`, smoke-tests the live domain.
+- **Publish book** (`.github/workflows/publish.yml`, manual): `publish` a book
+  folder committed to this repository (dry run by default) or `rebuild-index`.
+
+Both run in the GitHub environment `production` (deployments from `main`
+only):
+
+| Name | Kind | What |
+| --- | --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account id |
+| `LIBRA_R2_ENDPOINT` | variable | `https://<account-id>.r2.cloudflarestorage.com` |
+| `CLOUDFLARE_API_TOKEN` | secret | API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `zifter.dev` |
+| `LIBRA_R2_ACCESS_KEY_ID` | secret | Access Key ID of the R2 token (Object Read & Write on `libra-books`, `libra-sources`) |
+| `LIBRA_R2_SECRET_ACCESS_KEY` | secret | Secret Access Key of the same R2 token |
+
+Set a secret: `gh secret set <NAME> -R zifter/libra --env production` (prompts
+for the value). Manual deploy from a laptop (`cd site && npm run deploy`)
+remains possible but should be the exception.
 
 ## Publishing a book (owner)
 
