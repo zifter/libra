@@ -15,6 +15,7 @@ jobs:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
+      actions: read # needed by CodeQL to read the workflow run in private repositories
       contents: read
       security-events: write
     strategy:

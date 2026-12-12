@@ -56,7 +56,7 @@ becomes public.
 All actions are pinned to full commit SHAs with the version in a comment, at
 the major versions already in use (upgrades come through Dependabot PRs).
 Checkout uses `persist-credentials: false`. Workflows declare
-`permissions: contents: read`; only CodeQL widens to `security-events: write`
+`permissions: contents: read`; only CodeQL widens to `security-events: write` and `actions: read`
 per job. Dependabot uses the `uv` ecosystem for `publish/` because the project
 is locked with `uv.lock`.
 
