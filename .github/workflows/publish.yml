@@ -1,0 +1,63 @@
+name: Publish book
+
+# Publishes a book folder that is committed to this repository (for example the
+# fixture) or only rebuilds the catalog index. Books written on the owner's Mac
+# are published locally with publish/bin/libra-publish-keychain.
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run
+        type: choice
+        options: [publish, rebuild-index]
+        default: publish
+      book:
+        description: Book folder in this repository (publish only)
+        type: string
+        default: fixtures/library/moon-lantern
+      dry_run:
+        description: Check and list keys without writing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Check out the pinned storybook-kit
+        run: |
+          git clone --quiet "$(jq -r .repository publish/kit.lock.json)" "$RUNNER_TEMP/kit"
+          git -C "$RUNNER_TEMP/kit" checkout --quiet "$(jq -r .commit publish/kit.lock.json)"
+      - name: Run libra-publish
+        working-directory: publish
+        env:
+          COMMAND: ${{ inputs.command }}
+          BOOK: ${{ inputs.book }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          LIBRA_KIT_DIR: ${{ runner.temp }}/kit
+          LIBRA_R2_ENDPOINT: ${{ vars.LIBRA_R2_ENDPOINT }}
+          LIBRA_R2_ACCESS_KEY_ID: ${{ secrets.LIBRA_R2_ACCESS_KEY_ID }}
+          LIBRA_R2_SECRET_ACCESS_KEY: ${{ secrets.LIBRA_R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [ "$COMMAND" = rebuild-index ]; then
+            exec uv run --python 3.12 libra-publish rebuild-index
+          fi
+          case "$BOOK" in
+            *..*|/*|"") echo "book must be a relative path inside the repository" >&2; exit 1 ;;
+          esac
+          test -f "../$BOOK/project.json" || { echo "no project.json in $BOOK" >&2; exit 1; }
+          set -- publish "../$BOOK"
+          if [ "$DRY_RUN" = true ]; then set -- "$@" --dry-run; fi
+          uv run --python 3.12 libra-publish "$@"
