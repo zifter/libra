@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Страница не найдена" description="Такой страницы в Libra нет." path={Astro.url.pathname} noindex>
+  <main class="not-found">
+    <h1>Страница не найдена</h1>
+    <p>Такой книги или страницы здесь нет. <a href="/">Вернуться к книгам</a></p>
+  </main>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: 32px;
+  }
+</style>

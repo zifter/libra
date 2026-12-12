@@ -1,0 +1,135 @@
+---
+import Base from "../../../layouts/Base.astro";
+import NotFound from "../../../components/NotFound.astro";
+import { getBook, getEdition, sceneImageKey } from "../../../lib/catalog";
+import { absoluteMedia, books, media } from "../../../lib/site";
+
+const bucket = books();
+const book = await getBook(bucket, Astro.params.id ?? "");
+const edition = book ? await getEdition(bucket, book) : null;
+if (!book) Astro.response.status = 404;
+else if (!edition) Astro.response.status = 503;
+
+const scenes = (edition?.scenes ?? []).map((scene, position) => {
+  const key = book ? sceneImageKey(book, scene) : null;
+  return { ...scene, src: key ? media(key) : null, eager: position === 0 };
+});
+---
+
+{
+  !book ? (
+    <NotFound />
+  ) : !edition ? (
+    <Base title={book.title} description={book.summary} path={`/books/${book.id}/read`} noindex>
+      <main>
+        <h1>{book.title}</h1>
+        <p>Книга временно недоступна. Попробуйте открыть её чуть позже.</p>
+      </main>
+    </Base>
+  ) : (
+    <Base
+      title={`${book.title}: читать`}
+      description={book.summary}
+      path={`/books/${book.id}/read`}
+      ogType="book"
+      ogImage={absoluteMedia(book.cover.key, Astro.url)}
+    >
+      <main class="reader" lang={book.language}>
+        <header class="reader-head">
+          <p class="back" lang="ru">
+            <a href={`/books/${book.id}`}>← О книге</a>
+          </p>
+          <h1>{edition.title}</h1>
+          {edition.credit && <p class="credit">{edition.credit}</p>}
+        </header>
+        <nav class="toc" aria-label="Содержание">
+          <ol>
+            {scenes.map((scene) => (
+              <li>
+                <a href={`#${scene.id}`}>{scene.heading}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <article>
+          {scenes.map((scene) => (
+            <section id={scene.id} class="scene">
+              <h2>{scene.heading}</h2>
+              {scene.src && (
+                <figure data-scene={scene.id}>
+                  <img
+                    src={scene.src}
+                    width={scene.width ?? undefined}
+                    height={scene.height ?? undefined}
+                    alt={scene.alt}
+                    loading={scene.eager ? "eager" : "lazy"}
+                    fetchpriority={scene.eager ? "high" : undefined}
+                    decoding="async"
+                  />
+                </figure>
+              )}
+              {scene.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </section>
+          ))}
+        </article>
+        <p class="end" lang="ru">
+          <a href="/">Другие книги</a>
+        </p>
+      </main>
+    </Base>
+  )
+}
+
+<style>
+  .reader {
+    max-width: 44rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    line-height: 1.7;
+  }
+  .reader-head h1 {
+    font-size: 2.2rem;
+    margin: 8px 0 4px;
+  }
+  .back,
+  .end {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.95rem;
+  }
+  .credit {
+    color: var(--muted);
+    margin-top: 0;
+  }
+  .toc {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 24px 0 8px;
+    padding: 8px 0;
+    font-size: 1rem;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 1.5em;
+  }
+  .scene {
+    scroll-margin-top: 16px;
+    padding-top: 16px;
+  }
+  .scene h2 {
+    font-size: 1.5rem;
+    margin: 24px 0 16px;
+  }
+  figure {
+    margin: 0 0 20px;
+  }
+  figure img {
+    width: 100%;
+    border-radius: 8px;
+    background: var(--line);
+  }
+  .end {
+    margin-top: 48px;
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+import { canonical, SITE_NAME } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  ogType?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description, path, ogType = "website", ogImage, noindex = false } = Astro.props;
+const url = canonical(path);
+const fullTitle = title === SITE_NAME ? title : `${title} — ${SITE_NAME}`;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="ru_RU" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Libra</a>
+      <span class="tagline">иллюстрированные книги</span>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <p>Книги и иллюстрации созданы с помощью ИИ.</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fbf8f3;
+    --fg: #1f1d1a;
+    --muted: #6b645b;
+    --accent: #7a3e9d;
+    --card: #ffffff;
+    --line: #e7e0d5;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17161a;
+      --fg: #ece8e1;
+      --muted: #a49d93;
+      --accent: #c79be6;
+      --card: #211f25;
+      --line: #34313a;
+    }
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  a {
+    color: var(--accent);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  main {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 0 16px 48px;
+  }
+  .site-header {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font: 700 1.5rem/1 Georgia, "Times New Roman", serif;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .tagline {
+    color: var(--muted);
+  }
+  .site-footer {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  h1,
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.2;
+  }
+</style>

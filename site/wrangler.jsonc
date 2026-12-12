@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "libra",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "libra.zifter.dev", "custom_domain": true }],
+  // Public catalog bucket. The private libra-sources bucket is deliberately not bound.
+  "r2_buckets": [{ "binding": "BOOKS", "bucket_name": "libra-books" }],
+  "vars": {
+    "MEDIA_BASE_URL": "https://libra-media.zifter.dev",
+    "DEV_MEDIA": "0"
+  }
+}
