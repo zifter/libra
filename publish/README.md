@@ -6,6 +6,7 @@ Checks a storybook-kit book folder and publishes it to Libra.
 uv run libra-publish [--kit-dir DIR] [--store-dir DIR] check <book>
 uv run libra-publish [--kit-dir DIR] [--store-dir DIR] publish <book> [--dry-run]
 uv run libra-publish [--store-dir DIR] rebuild-index
+uv run libra-publish [--store-dir DIR] unpublish <book-id> [--dry-run] [--purge-sources]
 ```
 
 - `check` — storefront readiness (manifest, catalog fields, genre from
@@ -17,6 +18,14 @@ uv run libra-publish [--store-dir DIR] rebuild-index
   rebuild of `catalog/index.json` from the listing. Content-addressed keys make
   a repeated publish upload nothing new. `--dry-run` prints the keys only.
 - `rebuild-index` — rebuild `catalog/index.json` (safe to run any time).
+- `unpublish` — take a book off the site: delete `books/<id>/book.json`,
+  rebuild the index, then delete everything else under `books/<id>/` in
+  `libra-books` (editions, images, covers). The archive in `libra-sources` is
+  kept unless `--purge-sources` is given. `--dry-run` lists the keys and
+  changes nothing. Safe to repeat and safe for a book that is not published.
+  The site reads the catalog per request, so the book disappears within the
+  60-second cache without a redeploy. From GitHub: run the *Publish book*
+  workflow on `main` with `command: unpublish`, `book_id`, and `dry_run` off.
 - `--store-dir DIR` writes `DIR/libra-books` and `DIR/libra-sources` on disk
   instead of R2 (tests, local development).
 

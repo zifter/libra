@@ -49,6 +49,22 @@ class DirStore:
             json.dumps({"content_type": obj.content_type, "cache_control": obj.cache_control})
         )
 
+    def delete(self, keys):
+        """Delete objects; keys that do not exist are ignored."""
+        for key in keys:
+            path = self._path(key)
+            if path.is_file():
+                path.unlink()
+            meta = self.root / META_DIR / f"{key}.json"
+            if meta.is_file():
+                meta.unlink()
+            for folder in (path.parent, meta.parent):
+                while folder not in (self.root, self.root / META_DIR) and folder.is_dir():
+                    if any(folder.iterdir()):
+                        break
+                    folder.rmdir()
+                    folder = folder.parent
+
     def list(self, prefix):
         """Yield (key, etag) for every object under prefix."""
         if not self.root.is_dir():
@@ -120,6 +136,20 @@ class R2Store:
             CacheControl=obj.cache_control,
             ContentMD5=_content_md5(obj.body),
         )
+
+    def delete(self, keys):
+        """Delete objects in batches; keys that do not exist are ignored by R2."""
+        keys = list(keys)
+        for start in range(0, len(keys), 1000):
+            batch = keys[start : start + 1000]
+            response = self.client.delete_objects(
+                Bucket=self.bucket,
+                Delete={"Objects": [{"Key": key} for key in batch], "Quiet": True},
+            )
+            errors = response.get("Errors", [])
+            if errors:
+                failed = ", ".join(f"{e.get('Key')} ({e.get('Code')})" for e in errors)
+                raise StoreError(f"could not delete from {self.name}: {failed}")
 
     def list(self, prefix):
         paginator = self.client.get_paginator("list_objects_v2")

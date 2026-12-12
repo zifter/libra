@@ -12,6 +12,7 @@ from .kit import KitError, run_audit
 from .package import build_plan
 from .publish import plan_keys, publish
 from .stores import DirStore, R2Store, StoreError
+from .unpublish import book_prefix, unpublish
 
 BOOKS_BUCKET = "libra-books"
 SOURCES_BUCKET = "libra-sources"
@@ -49,6 +50,11 @@ def main(argv=None):
     pub.add_argument("book", type=Path, help="library/<id> folder")
     pub.add_argument("--dry-run", action="store_true", help="check and list keys, write nothing")
     commands.add_parser("rebuild-index", help="rebuild catalog/index.json from book records")
+    unpub = commands.add_parser("unpublish", help="take a book off the site")
+    unpub.add_argument("book_id", help="book id, e.g. moon-lantern")
+    unpub.add_argument("--dry-run", action="store_true", help="list keys to delete, change nothing")
+    unpub.add_argument("--purge-sources", action="store_true",
+                       help="also delete the private archive in the sources bucket")
     args = parser.parse_args(argv)
 
     try:
@@ -63,6 +69,11 @@ def main(argv=None):
                 return
             books, sources = _stores(args)
             publish(book, books, sources)
+        elif args.command == "unpublish":
+            book_prefix(args.book_id)
+            books, sources = _stores(args)
+            unpublish(args.book_id, books, sources,
+                      purge_sources=args.purge_sources, dry_run=args.dry_run)
         else:
             books, _ = _stores(args)
             rebuild_index(books)
