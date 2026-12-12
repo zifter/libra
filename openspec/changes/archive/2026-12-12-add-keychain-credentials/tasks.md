@@ -7,7 +7,7 @@
 
 ## 2. Verification
 
-- [ ] 2.1 With the owner's token in the Keychain, publish the fixture with the launcher and verify `libra-sources` holds its archive
+- [x] 2.1 With the owner's token in the Keychain, publish the fixture with the launcher and verify `libra-sources` holds its archive
 - [x] 2.2 Run `openspec validate --all --strict` and verify it passes
 
 ## Workflow follow-up
