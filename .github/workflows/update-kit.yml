@@ -1,0 +1,38 @@
+name: Update storybook-kit
+
+# Keeps publish/kit.lock.json on the latest storybook-kit release: opens or
+# updates one pull request "Update storybook-kit to vX.Y.Z" and dispatches CI,
+# Secret scan and CodeQL on its branch. Logic and fallbacks live in
+# .github/scripts/update-storybook-kit.sh; see publish/README.md.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-storybook-kit
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the storybook-kit-update branch
+      pull-requests: write # open or update the pull request
+      issues: write # fallback issue when Actions may not open pull requests
+      actions: write # dispatch CI, Secret scan and CodeQL on the branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Let git push with the job token
+        run: gh auth setup-git
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Compare the pin with the latest release
+        run: .github/scripts/update-storybook-kit.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
