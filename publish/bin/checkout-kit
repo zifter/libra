@@ -1,0 +1,23 @@
+#!/bin/sh
+# Clone storybook-kit at the release pinned in publish/kit.lock.json into DIR
+# and verify that the pinned tag points to the pinned commit.
+#   publish/bin/checkout-kit DIR
+set -eu
+
+dir=${1:?usage: checkout-kit DIR}
+lock="$(dirname "$0")/../kit.lock.json"
+repo=$(jq -r .repository "$lock")
+tag=$(jq -r .tag "$lock")
+commit=$(jq -r .commit "$lock")
+
+git clone --quiet "$repo" "$dir"
+git -C "$dir" checkout --quiet "$commit"
+tagged=$(git -C "$dir" rev-parse --verify --quiet "refs/tags/$tag^{commit}") || {
+  echo "checkout-kit: $repo has no tag $tag" >&2
+  exit 1
+}
+if [ "$tagged" != "$commit" ]; then
+  echo "checkout-kit: tag $tag points to $tagged, kit.lock.json pins $commit" >&2
+  exit 1
+fi
+echo "storybook-kit $tag ($commit) checked out in $dir"

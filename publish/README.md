@@ -11,8 +11,9 @@ uv run libra-publish [--store-dir DIR] unpublish <book-id> [--dry-run] [--purge-
 
 - `check` — storefront readiness (manifest, catalog fields, genre from
   `catalog/genres.json`, cover, external-assets edition with every scene image)
-  plus `audit_project.py` from the kit commit pinned in `kit.lock.json`.
-  Every problem is listed at once.
+  plus `audit_project.py --require-catalog --quiet` from the kit release pinned
+  in `kit.lock.json` (one line per audit problem; `-v` also prints the audit
+  summary on success). Every problem is listed at once.
 - `publish` — `check`, then in order: full-folder archive to `libra-sources`,
   edition images and `edition.json`, cover, `books/<id>/book.json`, and a full
   rebuild of `catalog/index.json` from the listing. Content-addressed keys make
@@ -62,8 +63,54 @@ The token is an R2 *Account API token* with **Object Read & Write** limited to
 tokens). To rotate it, create a new token, overwrite the two Keychain items
 with `-U`, publish once to verify, then revoke the old token.
 
-Updating the kit pin: change `commit` (and `audit_args`) in `kit.lock.json`,
-then run the tests with `LIBRA_KIT_DIR` pointing at that commit; they check the
-fixture against the real audit and the genre ids against the kit vocabulary.
+## The storybook-kit pin
+
+`kit.lock.json` pins a kit **release**: `tag` (e.g. `v0.5.0`) and `commit`, the
+commit that tag points to. The commit is what gets checked out; the tag says
+which release it is and is verified everywhere: `libra-publish` refuses a kit
+checkout whose `HEAD` is not `commit`, or that lacks `tag`, or where `tag`
+points elsewhere (`git -C <kit> fetch --tags` fixes a checkout without tags).
+`bin/checkout-kit DIR` clones the kit at the pin and checks the tag; CI and the
+`Publish book` workflow use it.
+
+```sh
+publish/bin/checkout-kit /tmp/kit
+LIBRA_KIT_DIR=/tmp/kit uv run python -m unittest discover -s tests -t .
+```
+
+With `LIBRA_KIT_DIR` set the tests also run the fixture through the real audit
+and compare `catalog/genres.json` with the kit genre vocabulary.
+
+### Keeping the kit up to date
+
+The `Update storybook-kit` workflow (`.github/workflows/update-kit.yml`, daily
+at 05:23 UTC and by hand from the Actions tab) looks up the latest
+storybook-kit release that is not a draft or prerelease:
+
+- Same tag as `kit.lock.json` on `main`: the run log and summary say
+  `storybook-kit is up to date: ... pins vX.Y.Z`, and a leftover update pull
+  request is closed.
+- Different tag: it rewrites `tag` and `commit` on the branch
+  `storybook-kit-update` (recreated from `main`) and opens, or updates, one
+  pull request `Update storybook-kit to vX.Y.Z` that links the release notes.
+  A later run with no new release and an unchanged `main` does nothing.
+- Pull requests opened with the job token do not start `pull_request`
+  workflows, so the job dispatches `CI`, `Secret scan` and `CodeQL` on the
+  branch itself; their checks appear on the pull request under the required
+  names. Push to the branch yourself and the normal `pull_request` runs start
+  too.
+- If GitHub Actions may not open pull requests (Settings → Actions → General
+  → *Allow GitHub Actions to create and approve pull requests*), it opens an
+  issue with the same title and a compare link instead.
+
+Review and merge the pull request like any other. If its tests fail, the kit
+release changed something Libra depends on: fix it on the branch (for example
+new genre ids in `catalog/genres.json`, or `audit_args`). The logic is in
+`.github/scripts/update-storybook-kit.sh`; the job token is the only
+credential it uses.
+
+To pin by hand (another release, or a rollback), set `tag` and `commit`
+together (`gh api repos/zifter/storybook-kit/commits/<tag> --jq .sha`) and run
+the tests against `bin/checkout-kit`.
 
 Tests: `uv run python -m unittest discover -s tests -t .`

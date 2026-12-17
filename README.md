@@ -64,8 +64,8 @@ remains possible but should be the exception.
    under the service `libra-r2`, never in the repository; see
    [publish/README.md#credentials](publish/README.md#credentials).
    `publish/bin/libra-publish-keychain` loads them and runs `libra-publish`.
-2. Point `LIBRA_KIT_DIR` at a storybook-kit checkout at the commit in
-   `publish/kit.lock.json`.
+2. Point `LIBRA_KIT_DIR` at a storybook-kit checkout at the release pinned in
+   `publish/kit.lock.json` (`git checkout <tag>`; the tag must be fetched).
 
 3. In the book, build an external-assets edition with the kit and point
    `artifacts.edition` at it; fill `genre`, `age`, `language`, `summary` and

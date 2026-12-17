@@ -45,10 +45,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Check out the pinned storybook-kit
-        run: |
-          git clone --quiet "$(jq -r .repository publish/kit.lock.json)" "$RUNNER_TEMP/kit"
-          git -C "$RUNNER_TEMP/kit" checkout --quiet "$(jq -r .commit publish/kit.lock.json)"
+      - name: Check out the pinned storybook-kit release
+        run: publish/bin/checkout-kit "$RUNNER_TEMP/kit"
       - name: Run libra-publish
         working-directory: publish
         env:
