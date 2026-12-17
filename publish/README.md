@@ -94,11 +94,19 @@ storybook-kit release that is not a draft or prerelease:
   `storybook-kit-update` (recreated from `main`) and opens, or updates, one
   pull request `Update storybook-kit to vX.Y.Z` that links the release notes.
   A later run with no new release and an unchanged `main` does nothing.
-- Pull requests opened with the job token do not start `pull_request`
-  workflows, so the job dispatches `CI`, `Secret scan` and `CodeQL` on the
-  branch itself; their checks appear on the pull request under the required
-  names. Push to the branch yourself and the normal `pull_request` runs start
-  too.
+- Checks: GitHub does create `pull_request` runs for the job token's pull
+  request, but holds them for approval (`action_required`), because its
+  author `github-actions[bot]` counts as a first-time contributor. Held runs
+  hide any other checks on the commit, so the job approves them itself
+  (`POST actions/runs/{id}/approve`), and only when all of these hold: the
+  pull request's head is `storybook-kit-update` in this repository (not a
+  fork), its author is `github-actions[bot]`, it changes only
+  `publish/kit.lock.json`, and every held run is a `pull_request` run of this
+  repository for exactly the commit the job just pushed
+  (`.github/scripts/kit_update_guard.py`). Otherwise it approves nothing and
+  the run fails with the reasons; review the pull request and use *Approve
+  and run workflows* yourself. If GitHub creates no `pull_request` runs at all,
+  the job dispatches `CI`, `Secret scan` and `CodeQL` on the branch instead.
 - If GitHub Actions may not open pull requests (Settings → Actions → General
   → *Allow GitHub Actions to create and approve pull requests*), it opens an
   issue with the same title and a compare link instead.
