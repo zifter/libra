@@ -4,8 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Dispatched on the storybook-kit update branch by update-kit.yml, whose
-  # GITHUB_TOKEN pull requests do not trigger pull_request runs.
+  # Fallback of update-kit.yml when GitHub creates no pull_request runs for
+  # its pull request.
   workflow_dispatch:
 
 permissions:

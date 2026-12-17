@@ -63,21 +63,26 @@ git -c user.name="github-actions[bot]" \
   -c user.email="41898583+github-actions[bot]@users.noreply.github.com" \
   commit --quiet -m "$TITLE_PREFIX $tag" -m "Release notes: $notes" -- "$LOCK"
 git push --quiet --force origin "$BRANCH"
+pushed=$(git rev-parse HEAD)
 
 title="$TITLE_PREFIX $tag"
 body="Updates \`$LOCK\` from storybook-kit $current to [$tag]($notes) (commit $commit).
 
 Release notes: $notes
 
-Opened by the *Update storybook-kit* workflow. CI, Secret scan and CodeQL were
-dispatched on \`$BRANCH\` (pull requests opened with GITHUB_TOKEN do not start
-them). If the genre vocabulary or the audit arguments changed, the publish
-tests fail here; fix \`catalog/genres.json\` or \`audit_args\` on this branch."
+Opened by the *Update storybook-kit* workflow, which approves the CI, Secret
+scan and CodeQL runs GitHub holds for this pull request (only this branch,
+only \`$LOCK\` changed, only commit $pushed). If the genre vocabulary or the
+audit arguments changed, the publish tests fail here; fix
+\`catalog/genres.json\` or \`audit_args\` on this branch."
 
+pr=""
 if [[ -n $open_pr ]]; then
   gh pr edit "$open_pr" --title "$title" --body "$body"
+  pr=$open_pr
   report "Updated pull request #$open_pr: $title."
 elif url=$(gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body "$body" 2>"$errors"); then
+  pr=${url##*/}
   report "Opened $url: $title."
   for issue in $open_issue; do
     gh issue close "$issue" --comment "Superseded by $url."
@@ -103,7 +108,55 @@ else
   exit 1
 fi
 
-for workflow in "${CHECKS[@]}"; do
-  gh workflow run "$workflow" --ref "$BRANCH"
+# Start the checks on the pushed commit. GitHub creates pull_request runs for
+# the job token's pull request but may hold them for approval (the author,
+# github-actions[bot], counts as a first-time contributor). Approve those after
+# kit_update_guard.py confirms they belong to this update; dispatch the checks
+# only when GitHub created no pull_request runs at all.
+dispatch_checks() {
+  for workflow in "${CHECKS[@]}"; do
+    gh workflow run "$workflow" --ref "$BRANCH"
+  done
+  report "Dispatched ${CHECKS[*]} on $BRANCH."
+}
+
+if [[ -z $pr ]]; then
+  dispatch_checks
+  exit 0
+fi
+
+runs='[]'
+for _ in $(seq 1 "${POLL_ATTEMPTS:-12}"); do
+  runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$pushed&per_page=100" --jq .workflow_runs)
+  [[ -n $runs ]] || runs='[]'
+  (( $(jq '[.[] | select(.event == "pull_request")] | length' <<<"$runs") >= ${#CHECKS[@]} )) && break
+  sleep 10
 done
-report "Dispatched ${CHECKS[*]} on $BRANCH."
+held=$(jq '[.[] | select(.conclusion == "action_required")]' <<<"$runs")
+
+if (( $(jq length <<<"$held") == 0 )); then
+  if (( $(jq '[.[] | select(.event == "pull_request")] | length' <<<"$runs") > 0 )); then
+    report "pull_request checks started on $pushed without approval."
+  else
+    dispatch_checks
+  fi
+  exit 0
+fi
+
+work=$(mktemp -d)
+gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" >"$work/pr.json"
+gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/files" --jq '.[]' | jq -s . >"$work/files.json"
+printf '%s' "$held" >"$work/runs.json"
+if ! ids=$(python3 "$(dirname "$0")/kit_update_guard.py" --repo "$GITHUB_REPOSITORY" \
+  --branch "$BRANCH" --sha "$pushed" --pr "$work/pr.json" --files "$work/files.json" \
+  --runs "$work/runs.json"); then
+  echo "::error::held runs on $pushed were not approved: the guard refused pull request #$pr (reasons above); review it and approve its runs by hand"
+  exit 1
+fi
+for id in $ids; do
+  if ! gh api --silent -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/approve"; then
+    echo "::error::could not approve run https://github.com/$GITHUB_REPOSITORY/actions/runs/$id; approve it by hand"
+    exit 1
+  fi
+done
+report "Approved $(wc -w <<<"$ids" | tr -d ' ') held pull_request runs on $pushed for pull request #$pr."

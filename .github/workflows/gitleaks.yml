@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Dispatched on the storybook-kit update branch by update-kit.yml.
+  # Fallback of update-kit.yml when GitHub creates no pull_request runs.
   workflow_dispatch:
 
 permissions:
