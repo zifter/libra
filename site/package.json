@@ -13,7 +13,7 @@
     "test:integration": "astro build && vitest run --project integration"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "astro": "7.5.1"
   },
   "devDependencies": {
