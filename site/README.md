@@ -1,7 +1,8 @@
 # Libra site
 
-Astro (server output) on Cloudflare Workers with `@astrojs/cloudflare` 14
-(Wrangler config). Pages read `catalog/index.json`, `books/<id>/book.json` and
+Astro (server output) on Cloudflare Workers with `@astrojs/cloudflare` 15.
+The Worker is configured in `cloudflare.config.ts` and deployed with the `cf`
+CLI; Wrangler is only used by `scripts/seed-local.mjs` to copy objects into R2. Pages read `catalog/index.json`, `books/<id>/book.json` and
 `edition.json` from R2 (`BOOKS` binding) on each request and link images on
 `MEDIA_BASE_URL` (`https://libra-media.zifter.dev`).
 
@@ -25,20 +26,24 @@ single-language books.
 
 ```sh
 npm ci
-# publish the fixture into a local store, then copy it into Wrangler's local R2
+# publish the fixture into a local store, then copy it into the local R2
 (cd ../publish && uv run libra-publish --kit-dir "$LIBRA_KIT_DIR" --store-dir ../site/.local-r2 publish ../fixtures/library/moon-lantern)
-npm run seed:local -- .local-r2 --persist-to .wrangler/state
-npm run build
-npx wrangler dev -c dist/server/wrangler.json --persist-to .wrangler/state \
-  --local-upstream localhost:8787 --var MEDIA_BASE_URL:/dev-media --var DEV_MEDIA:1
+npm run seed:local -- .local-r2
+npm run dev       # astro dev: images served from the local bucket at /dev-media
+npm run preview   # production build in workerd: images link libra-media.zifter.dev
 ```
+
+`cloudflare.config.ts` switches `MEDIA_BASE_URL` to `/dev-media` and
+`DEV_MEDIA` to `1` only in the `development` mode of `astro dev`. Local state
+lives in `.cloudflare/state` (`LIBRA_PERSIST_TO` overrides it). Types for
+`env` are generated into `.cloudflare/types` by `npm run check` and by builds.
 
 ## Tests
 
 - `npm test` — unit tests (catalog shaping, URLs, robots, sitemap).
 - `npm run test:integration` — builds the Worker, seeds a throwaway local R2
-  from `.local-r2` (or `LIBRA_TEST_STORE`) plus an XSS probe book, runs
-  `wrangler dev` and checks pages, headers and metadata.
+  from `.local-r2` (or `LIBRA_TEST_STORE`) plus an XSS probe book, serves
+  the build with `astro preview` (workerd) and checks pages, headers and metadata.
 - `npm run check` — types.
 
 ## Security headers
@@ -53,8 +58,9 @@ inline `<script>` or `style=""` will be blocked by the browser.
 
 ## Deploy
 
-`npm run deploy` with Wrangler logged in to the account (`wrangler login`).
-The account ID is deliberately not in `wrangler.jsonc`; set
+`npm run deploy` (`astro build && cf deploy --prebuilt`) with `cf` logged in to
+the account (`cf auth login`). The account ID is deliberately not in
+`cloudflare.config.ts`; set
 `CLOUDFLARE_ACCOUNT_ID` in the environment if the login has several accounts.
 The *Deploy site* workflow takes `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` from GitHub Secrets of the `production` environment.

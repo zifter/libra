@@ -5,11 +5,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
-    "check": "wrangler types --strict-vars=false && astro check",
+    "preview": "astro build && astro preview",
+    "check": "cf workers types && astro check",
     "test": "vitest run --project unit",
     "seed:local": "node scripts/seed-local.mjs",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "astro build && cf deploy --prebuilt",
     "test:integration": "astro build && vitest run --project integration"
   },
   "dependencies": {
@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "cf": "^1.2.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"

@@ -38,7 +38,7 @@ Do not edit `openspec/specs/` by hand; specs come from archived deltas.
 
 - **Deploy site** (`.github/workflows/deploy.yml`): every push to `main` that
   touches `site/` or `catalog/genres.json`, or by hand. Tests, builds,
-  `wrangler deploy`, smoke-tests the live domain.
+  `cf deploy`, smoke-tests the live domain.
 - **Publish book** (`.github/workflows/publish.yml`, manual): `publish` a book
   folder committed to this repository (dry run by default) or `rebuild-index`.
 

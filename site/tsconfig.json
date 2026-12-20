@@ -1,9 +1,8 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules"],
+  "include": [".astro/types.d.ts", ".cloudflare/types", "**/*"],
+  "exclude": ["dist", "node_modules", ".cloudflare/output"],
   "compilerOptions": {
-    "resolveJsonModule": true,
-    "types": ["./worker-configuration.d.ts"]
+    "resolveJsonModule": true
   }
 }
