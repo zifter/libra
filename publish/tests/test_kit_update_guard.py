@@ -1,5 +1,8 @@
 import copy
 import importlib.util
+import json
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -103,3 +106,29 @@ class GuardTest(unittest.TestCase):
             with redirect_stderr(err):
                 self.assertEqual(guard.main(argv[:5] + ["b" * 40] + argv[6:]), 1)
             self.assertIn("refusing to approve", err.getvalue())
+
+
+UPDATE_SCRIPT = SCRIPT.parent / "update-storybook-kit.sh"
+LOCK = SCRIPT.parents[2] / "publish" / "kit.lock.json"
+
+
+class LockRewriteTest(unittest.TestCase):
+    """The daily update rewrites only tag and commit; audit_args (--release) stay."""
+
+    FILTER = ".tag = $tag | .commit = $commit"
+
+    def test_script_rewrites_only_tag_and_commit(self):
+        self.assertIn(f"'{self.FILTER}'", UPDATE_SCRIPT.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("jq"), "jq not installed")
+    def test_rewrite_keeps_release_audit_args(self):
+        before = json.loads(LOCK.read_text(encoding="utf-8"))
+        done = subprocess.run(
+            ["jq", "--arg", "tag", "v9.9.9", "--arg", "commit", "b" * 40, self.FILTER, str(LOCK)],
+            capture_output=True, text=True, check=True,
+        )
+        after = json.loads(done.stdout)
+        self.assertEqual((after["tag"], after["commit"]), ("v9.9.9", "b" * 40))
+        self.assertEqual({k: v for k, v in after.items() if k not in ("tag", "commit")},
+                         {k: v for k, v in before.items() if k not in ("tag", "commit")})
+        self.assertEqual(after["audit_args"], ["--release", "--quiet"])

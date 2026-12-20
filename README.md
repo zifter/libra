@@ -66,12 +66,28 @@ remains possible but should be the exception.
    `publish/bin/libra-publish-keychain` loads them and runs `libra-publish`.
 2. Point `LIBRA_KIT_DIR` at a storybook-kit checkout at the release pinned in
    `publish/kit.lock.json` (`git checkout <tag>`; the tag must be fetched).
+3. Make the book pass the kit's release check (storybook-kit v0.12.0 and
+   later; `audit_project.py <book> --release --quiet`, the kit's
+   `story-workflow/references/release.md`). Publishing runs it and refuses
+   the book otherwise. In particular the book needs:
+   - **a fresh-eyes review record for every selected scene image**
+     (`renders/<job>/attempts/vNN.review.json`, written with the kit's
+     `review_record.py start`/`compare` by another agent session than the one
+     that generated the image, with faces and hands described and every check
+     passed; `review_record.py check <book>` verifies them);
+   - an `Emotion:` line with body language for every visible character in each
+     scene spec, and a Must not show bullet ruling out the default face;
+   - current approvals of every language (`approval.py record`) with a passing
+     check, and an external-assets edition built from the approved words
+     (`build_edition.py --release --external-assets`); point
+     `artifacts.edition` at it and fill `genre`, `age`, `language`, `summary`
+     and `artifacts.cover`. A book read in several languages is one folder
+     with `translations` (title, summary, manuscript and `edition` per
+     language, see the kit's `project.md#translations`), never a second book.
 
-3. In the book, build an external-assets edition with the kit and point
-   `artifacts.edition` at it; fill `genre`, `age`, `language`, `summary` and
-   `artifacts.cover`. A book read in several languages is one folder with
-   `translations` (title, summary, manuscript and `edition` per language, see
-   the kit's `project.md#translations`), never a second book.
+   Books already on the site stay published: nothing re-audits them (deploys
+   and `rebuild-index` only read the stored `book.json` records). The check
+   applies the next time a book is published, including a republish.
 4. Publish:
 
    ```sh

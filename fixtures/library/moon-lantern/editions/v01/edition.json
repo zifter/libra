@@ -42,6 +42,10 @@
       "height": 600
     }
   ],
+  "source": {
+    "manuscript": "manuscript/v01.md",
+    "text_sha256": "2d947123cf92a5012b9b44c2629104f6e30c2ca719124d9f2f99a92452cdde5f"
+  },
   "translations": [
     {
       "language": "en",

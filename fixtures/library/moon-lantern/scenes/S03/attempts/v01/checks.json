@@ -1,0 +1,27 @@
+{
+  "scene": "S03",
+  "spec": "scenes/S03/spec-v01.md",
+  "anchor": "Ася подняла фонарик повыше, и серебряный свет поднялся в небо.",
+  "time": null,
+  "must_show": [
+    "Emotion: Asya — happy; arms up, lifting the lantern high",
+    "The moon above the hills at dawn",
+    "Asya (asya/default) matches the reference's identity (face shape, hair, clothes), with the expression from the spec"
+  ],
+  "hands": [
+    "Asya's hands: five fingers each, left/right and palm side consistent with the action, no mirrored copies"
+  ],
+  "people": [
+    {
+      "character": "asya",
+      "name": "Asya",
+      "emotion": "happy",
+      "hands": true
+    }
+  ],
+  "continuity": [],
+  "must_not_show": [
+    "Asya with the default face of the turnaround sheet; any expression other than happy",
+    "Characters other than those listed."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scene": "S02",
+  "spec": "scenes/S02/spec-v01.md",
+  "anchor": "В ту ночь луна не взошла.",
+  "time": null,
+  "must_show": [
+    "A dark sky without the moon above the roofs"
+  ],
+  "hands": [],
+  "people": [],
+  "continuity": [],
+  "must_not_show": [
+    "The moon in the sky",
+    "Characters other than those listed."
+  ]
+}

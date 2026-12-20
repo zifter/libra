@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "S01",
+      "kind": "scene",
+      "selected": {
+        "image": "scenes/S01.jpg",
+        "attempt": "renders/s01/attempts/v01.json"
+      }
+    },
+    {
+      "id": "S02",
+      "kind": "scene",
+      "selected": {
+        "image": "scenes/S02.jpg",
+        "attempt": "renders/s02/attempts/v01.json"
+      }
+    },
+    {
+      "id": "S03",
+      "kind": "scene",
+      "selected": {
+        "image": "scenes/S03.jpg",
+        "attempt": "renders/s03/attempts/v01.json"
+      }
+    }
+  ]
+}

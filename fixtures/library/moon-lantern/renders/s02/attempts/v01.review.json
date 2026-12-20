@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "scene": "S02",
+  "receipt": "renders/s02/attempts/v01.json",
+  "image": "scenes/S02.jpg",
+  "image_sha256": "7aeeda3e77ec4e96dd7deca8f887a37b44e7213f4ab7c14d755ae4a9d6a71104",
+  "reviewer": {
+    "agent": "libra-fixture",
+    "session": "fixture-reviewer-session",
+    "role": "fresh-eyes"
+  },
+  "generator_session": "fixture-generator-session",
+  "started_at": "2026-12-20T19:18:07+00:00",
+  "stage": "compared",
+  "faces": [],
+  "hands": [],
+  "checks": [
+    {
+      "check": "A dark sky without the moon above the roofs",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "The moon in the sky",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Characters other than those listed.",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    }
+  ],
+  "verdict": "pass",
+  "overrides": []
+}

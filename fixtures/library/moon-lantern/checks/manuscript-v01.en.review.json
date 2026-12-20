@@ -1,0 +1,11 @@
+{
+  "manuscript": "manuscript/v01.en.md",
+  "verdicts": {
+    "meaning": {"pass": true, "note": "every scene says the same as the Russian text"},
+    "facts": {"pass": true, "note": "the attic, the silver light, the night without the moon and its return as in the primary"},
+    "names": {"pass": true, "note": "Ася is Asya, the form from the brief"},
+    "boundaries": {"pass": true, "note": "nothing from an Avoid list; the brief has none"},
+    "rhythm": {"pass": true, "note": "short sentences that read aloud like the primary"},
+    "landing": {"pass": true, "note": "the last scene ends quietly with the lantern going out"}
+  }
+}
