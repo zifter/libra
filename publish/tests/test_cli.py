@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -54,3 +55,30 @@ class RealKitTest(BookCase):
             cli.main(["--store-dir", str(store), "publish", str(self.book)])
         self.assertIn("kit audit passed", out.getvalue())
         self.assertTrue((store / "libra-books" / "catalog" / "index.json").is_file())
+
+    def refused(self):
+        """Publish the edited fixture; return the error output and check nothing was written."""
+        store = self.tmp / "r2"
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as caught:
+            cli.main(["--store-dir", str(store), "publish", str(self.book)])
+        self.assertEqual(caught.exception.code, 1)
+        self.assertFalse(store.exists() and any(store.rglob("*.json")))
+        return err.getvalue()
+
+    def test_book_without_a_review_record_is_refused(self):
+        (self.book / "renders" / "s03" / "attempts" / "v01.review.json").unlink()
+        self.assertIn("review: S03: selected image has no review record", self.refused())
+
+    def test_review_by_the_generating_session_is_refused(self):
+        path = self.book / "renders" / "s01" / "attempts" / "v01.review.json"
+        record = json.loads(path.read_text())
+        record["reviewer"]["session"] = record["generator_session"]
+        path.write_text(json.dumps(record))
+        self.assertIn("review: S01: reviewed by the generating session", self.refused())
+
+    def test_scene_without_an_emotion_is_refused(self):
+        spec = self.book / "scenes" / "S03" / "spec-v01.md"
+        spec.write_text("\n".join(line for line in spec.read_text().splitlines()
+                                  if not line.startswith("- Emotion:")))
+        self.assertIn("emotions: S03:", self.refused())

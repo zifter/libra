@@ -8,7 +8,7 @@ LOCK = {
     "tag": "v1.2.3",
     "commit": "a" * 40,
     "audit_script": "audit.py",
-    "audit_args": ["--require-catalog", "--quiet"],
+    "audit_args": ["--release", "--quiet"],
 }
 
 
@@ -62,7 +62,7 @@ class KitAuditTest(unittest.TestCase):
         calls = []
         run_audit("/kit", "/book", LOCK, run=fake_run("a" * 40, "a" * 40, calls=calls), python="py")
         self.assertEqual(calls[1][-1], "refs/tags/v1.2.3^{commit}")
-        self.assertEqual(calls[2], ["py", "-B", "/kit/audit.py", "/book", "--require-catalog", "--quiet"])
+        self.assertEqual(calls[2], ["py", "-B", "/kit/audit.py", "/book", "--release", "--quiet"])
 
     def test_requires_checkout(self):
         with self.assertRaises(KitError):
@@ -75,3 +75,8 @@ class LockFileTest(unittest.TestCase):
         self.assertRegex(lock["tag"], r"^v\d+\.\d+\.\d+$")
         self.assertTrue(re.fullmatch(r"[0-9a-f]{40}", lock["commit"]))
         self.assertIn("--quiet", lock["audit_args"])
+
+    def test_lock_runs_the_release_check(self):
+        # --release (kit v0.12.0+) includes --require-catalog, --require-emotions and
+        # --require-review: a book needs fresh-eyes review records to be published.
+        self.assertIn("--release", load_lock()["audit_args"])

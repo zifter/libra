@@ -11,9 +11,16 @@ uv run libra-publish [--store-dir DIR] unpublish <book-id> [--dry-run] [--purge-
 
 - `check` — storefront readiness (manifest, catalog fields, genre from
   `catalog/genres.json`, cover, external-assets edition with every scene image)
-  plus `audit_project.py --require-catalog --quiet` from the kit release pinned
-  in `kit.lock.json` (one line per audit problem; `-v` also prints the audit
-  summary on success). Every problem is listed at once.
+  plus the kit's release check `audit_project.py --release --quiet` from the kit
+  release pinned in `kit.lock.json` (one line per audit problem; `-v` also
+  prints the audit summary on success). Every problem is listed at once.
+  `--release` (kit v0.12.0) includes `--require-catalog`,
+  `--require-approval`, `--require-emotions` and `--require-review`: current
+  approvals, scene emotions, a passing fresh-eyes review record
+  (`renders/<job>/attempts/vNN.review.json`, by another session than the
+  generator's) for every selected scene image, illustrations that match their
+  receipts, and editions built from the approved words. See *What a book needs
+  to be published* below.
 - `publish` — `check`, then in order: full-folder archive to `libra-sources`,
   edition images and `edition.json`, cover, `books/<id>/book.json`, and a full
   rebuild of `catalog/index.json` from the listing. Content-addressed keys make
@@ -41,6 +48,43 @@ Environment: `LIBRA_R2_ENDPOINT`, `LIBRA_R2_ACCESS_KEY_ID`,
 `LIBRA_R2_SECRET_ACCESS_KEY` (R2 S3 API token limited to the two buckets),
 `LIBRA_KIT_DIR`; optional `LIBRA_BOOKS_BUCKET` / `LIBRA_SOURCES_BUCKET` for a
 test environment.
+
+## What a book needs to be published
+
+The pinned audit is the kit's release check (`audit_args`: `--release`), the
+same one `build_edition.py --release` runs (kit
+`story-workflow/references/release.md`). A book that fails it is refused
+before anything is uploaded. Since kit v0.12.0 that means, besides the catalog
+fields:
+
+- **Review records.** Every scene image selected in the render inventory
+  (`artifacts.render_inventory`) has a fresh-eyes review record next to its
+  receipt, `renders/<job>/attempts/vNN.review.json`, for its exact bytes,
+  written by another agent session than the receipt's `generator_session`
+  (`review_record.py start`, describe faces and hands, `compare`, give every
+  check a verdict). No character may show the same observed face across
+  scenes; hands with a wrong finger count or a mirrored copy fail. Check with
+  `review_record.py check <book> --quiet`.
+- **Emotions.** Every character the register (`artifacts.characters`) shows in
+  a scene has an `Emotion: <name> — <emotion>; <body language>` line in Must
+  show and a Must not show bullet ruling out the default turnaround face.
+- **Approvals.** Every language is approved and unchanged
+  (`approval.py record`), with a current passing check (a supplied primary text
+  is exempt; a translation needs `story_check.py translation --write` with its
+  bilingual review).
+- **Assets and editions.** Each selected image is its receipt's succeeded
+  result (SHA-256), and each `edition.json` records the words it was built
+  from (`source`); rebuild with `build_edition.py --release --external-assets`.
+
+The fixture `fixtures/library/moon-lantern` is a complete example (synthetic
+receipts and review records). Pillow, which kit v0.11.0 added for Studio
+previews, is not needed to publish: the audit uses the standard library only.
+
+Books published before the v0.12.0 pin (for example *The Ugly Duckling* and
+*yarik-troll-trail*) stay on the site. The audit runs only when a book is
+checked or published; the site deploy, `rebuild-index` and the kit update
+workflow never re-audit or remove published books, and `unpublish` runs only
+by hand. Republishing such a book needs its review records first.
 
 ## Credentials
 
@@ -111,9 +155,12 @@ storybook-kit release that is not a draft or prerelease:
   → *Allow GitHub Actions to create and approve pull requests*), it opens an
   issue with the same title and a compare link instead.
 
-Review and merge the pull request like any other. If its tests fail, the kit
-release changed something Libra depends on: fix it on the branch (for example
-new genre ids in `catalog/genres.json`, or `audit_args`). The logic is in
+Review and merge the pull request like any other. The update rewrites only
+`tag` and `commit`; `audit_args` (`--release --quiet`) and the other fields
+stay as they are. If its tests fail, the kit release changed something Libra
+depends on: fix it on the branch (for example new genre ids in
+`catalog/genres.json`, `audit_args`, or the fixture when the release check
+gets stricter). The logic is in
 `.github/scripts/update-storybook-kit.sh`; the job token is the only
 credential it uses.
 

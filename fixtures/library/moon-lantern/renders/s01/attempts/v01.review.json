@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "scene": "S01",
+  "receipt": "renders/s01/attempts/v01.json",
+  "image": "scenes/S01.jpg",
+  "image_sha256": "99e76bf7b7592bc6a3e84140e64fd7d20b05004293079def9150b9280977ab93",
+  "reviewer": {
+    "agent": "libra-fixture",
+    "session": "fixture-reviewer-session",
+    "role": "fresh-eyes"
+  },
+  "generator_session": "fixture-generator-session",
+  "started_at": "2026-12-20T19:18:07+00:00",
+  "stage": "compared",
+  "faces": [
+    {
+      "character": "asya",
+      "observed": {
+        "brows": "raised",
+        "gaze": "down at the lantern",
+        "mouth": "slightly open",
+        "tilt": "forward"
+      },
+      "same_as": [],
+      "planned": "curious",
+      "matches_plan": true
+    }
+  ],
+  "hands": [
+    {
+      "character": "asya",
+      "visible": 2,
+      "fingers": [
+        5,
+        5
+      ],
+      "left_right_clear": true,
+      "palm_side_consistent": true,
+      "mirrored_copy": false,
+      "verdict": "pass",
+      "note": "both hands hold the lantern"
+    }
+  ],
+  "checks": [
+    {
+      "check": "Emotion: Asya — curious; leaning in, holding the lantern with both hands",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Asya in the attic with the silver lantern",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Asya (asya/default) matches the reference's identity (face shape, hair, clothes), with the expression from the spec",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Asya's hands: five fingers each, left/right and palm side consistent with the action, no mirrored copies",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Asya with the default face of the turnaround sheet; any expression other than curious",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    },
+    {
+      "check": "Characters other than those listed.",
+      "verdict": "pass",
+      "observation": "seen in the synthetic fixture image"
+    }
+  ],
+  "verdict": "pass",
+  "overrides": []
+}

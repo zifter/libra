@@ -7,10 +7,12 @@
   "language": "ru",
   "summary": "Девочка Ася находит на чердаке фонарик, который светит лунным светом. Вместе с ним она отправляется вернуть луну на небо.",
   "artifacts": {
-    "brief": "story.md",
+    "brief": "brief/v01.md",
     "manuscript": "manuscript/v01.md",
     "cover": "illustrations/cover.jpg",
-    "edition": "editions/v01/edition.json"
+    "edition": "editions/v01/edition.json",
+    "characters": "characters/index.json",
+    "render_inventory": "artbook/render-inventory.json"
   },
   "translations": [
     {
@@ -19,7 +21,44 @@
       "summary": "A girl named Asya finds a lantern in the attic that shines with moonlight. Together they set out to put the moon back in the sky.",
       "translator": "Libra fixture",
       "manuscript": "manuscript/v01.en.md",
-      "edition": "editions/v01/edition.en.json"
+      "edition": "editions/v01/edition.en.json",
+      "manuscript_approval": {
+        "manuscript": "manuscript/v01.en.md",
+        "text_sha256": "97de98612c9cedecaed0db5b451a19da6afec1e33f647ab8622948a2de2084f4",
+        "approved_by": "owner",
+        "approved_on": "2026-12-20",
+        "source_text_sha256": "2d947123cf92a5012b9b44c2629104f6e30c2ca719124d9f2f99a92452cdde5f",
+        "check": "checks/manuscript-v01.en.json",
+        "check_ok": true,
+        "note": "synthetic fixture: the English translation"
+      }
+    }
+  ],
+  "manuscript_approval": {
+    "manuscript": "manuscript/v01.md",
+    "text_sha256": "2d947123cf92a5012b9b44c2629104f6e30c2ca719124d9f2f99a92452cdde5f",
+    "approved_by": "owner",
+    "approved_on": "2026-12-20",
+    "note": "synthetic fixture: the supplied text as it is"
+  },
+  "approval_history": [
+    {
+      "kind": "manuscript",
+      "recorded_at": "2026-12-20T19:17:33+00:00",
+      "language": "ru",
+      "manuscript": "manuscript/v01.md",
+      "text_sha256": "2d947123cf92a5012b9b44c2629104f6e30c2ca719124d9f2f99a92452cdde5f",
+      "approved_by": "owner",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "kind": "manuscript",
+      "recorded_at": "2026-12-20T19:17:33+00:00",
+      "language": "en",
+      "manuscript": "manuscript/v01.en.md",
+      "text_sha256": "97de98612c9cedecaed0db5b451a19da6afec1e33f647ab8622948a2de2084f4",
+      "approved_by": "owner",
+      "approved_on": "2026-12-20"
     }
   ]
 }

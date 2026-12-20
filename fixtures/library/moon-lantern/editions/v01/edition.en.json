@@ -41,5 +41,9 @@
       "width": 800,
       "height": 600
     }
-  ]
+  ],
+  "source": {
+    "manuscript": "manuscript/v01.en.md",
+    "text_sha256": "97de98612c9cedecaed0db5b451a19da6afec1e33f647ab8622948a2de2084f4"
+  }
 }

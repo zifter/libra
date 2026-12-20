@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "review": "checks/manuscript-v01.en.review.json",
+  "manuscript": "manuscript/v01.en.md",
+  "sha256": "dd7c2050dc7046b4a151d52704d95637a823d1229b0d1894d56ed46dbb597dc5",
+  "text_sha256": "97de98612c9cedecaed0db5b451a19da6afec1e33f647ab8622948a2de2084f4",
+  "primary": {
+    "language": "ru",
+    "manuscript": "manuscript/v01.md",
+    "words": 57,
+    "minutes": 0.5,
+    "text_sha256": "2d947123cf92a5012b9b44c2629104f6e30c2ca719124d9f2f99a92452cdde5f"
+  },
+  "brief": "brief/v01.md",
+  "words": 73,
+  "minutes": 0.6,
+  "wpm": 130,
+  "target_words": [
+    65,
+    130
+  ],
+  "minutes_ratio": 1.03,
+  "stats": {
+    "title": "The Moon Lantern",
+    "language": "en",
+    "segmented": true,
+    "words": 73,
+    "wpm": 130,
+    "minutes": 0.6,
+    "minutes_exact": 0.5615384615384615,
+    "sentences": 7,
+    "average_sentence_words": 10.4,
+    "average_sentence_words_exact": 10.428571428571429,
+    "longest_sentence_words": 17,
+    "sentence_limits": {
+      "average": 12,
+      "maximum": 20
+    },
+    "sentences_over_maximum": 0,
+    "dialogue_paragraphs": 0,
+    "refrains": [],
+    "calls": [],
+    "scenes": [
+      {
+        "id": "",
+        "heading": "",
+        "image": "",
+        "words": 2
+      },
+      {
+        "id": "S01",
+        "heading": "A Find in the Attic",
+        "image": "A girl with a lantern in the attic",
+        "words": 24
+      },
+      {
+        "id": "S02",
+        "heading": "A Night Without the Moon",
+        "image": "A dark sky above the roofs",
+        "words": 16
+      },
+      {
+        "id": "S03",
+        "heading": "The Moon Comes Back",
+        "image": "The moon above the hills at dawn",
+        "words": 31
+      }
+    ]
+  },
+  "names": [],
+  "problems": [],
+  "warnings": [],
+  "ok": true,
+  "replaced": true
+}

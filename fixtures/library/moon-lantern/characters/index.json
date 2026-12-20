@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source_manuscript": "manuscript/v01.md",
+  "manuscript": "manuscript/v01.md",
+  "characters": [
+    {
+      "id": "asya",
+      "name": "Asya",
+      "aliases": [
+        "Ася"
+      ],
+      "prompt": "a small girl with a dark bob and a blue nightdress",
+      "states": [
+        {
+          "id": "default",
+          "description": "the girl in her blue nightdress"
+        }
+      ]
+    }
+  ],
+  "scenes": {
+    "S01": {
+      "visible": [
+        {
+          "character": "asya",
+          "state": "default"
+        }
+      ],
+      "interactions": []
+    },
+    "S02": {
+      "visible": [],
+      "reason": "only the dark sky above the roofs",
+      "interactions": []
+    },
+    "S03": {
+      "visible": [
+        {
+          "character": "asya",
+          "state": "default"
+        }
+      ],
+      "interactions": []
+    }
+  }
+}
