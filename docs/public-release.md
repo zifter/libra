@@ -135,8 +135,9 @@ gh api -X PUT repos/zifter/libra/actions/permissions/fork-pr-contributor-approva
 
 ## Cloudflare credentials
 
-The Cloudflare account ID is not stored in the repository (`site/wrangler.jsonc`
-has no `account_id`). Manual deploys use `wrangler login`. The *Deploy site* and
+The Cloudflare account ID is not stored in the repository
+(`site/cloudflare.config.ts` has no `accountId`). Manual deploys use
+`cf auth login`. The *Deploy site* and
 *Publish book* workflows read everything from the GitHub environment
 `production`, and the account ID must be a **secret**, not a variable: Actions
 logs of a public repository are public, and variables are printed unmasked

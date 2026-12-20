@@ -6,11 +6,10 @@ title = "libra"
 useDefault = true
 
 [[allowlists]]
-description = "Generated or third-party files: lockfile integrity hashes and Wrangler's generated runtime types (example hashes in doc comments)"
+description = "Generated or third-party files: lockfile integrity hashes"
 paths = [
   '''(^|/)package-lock\.json$''',
   '''(^|/)uv\.lock$''',
-  '''^site/worker-configuration\.d\.ts$''',
 ]
 
 [[allowlists]]
@@ -22,5 +21,5 @@ paths = [
 [[allowlists]]
 description = "Git-ignored build output and dependencies (only matters for local `gitleaks dir`)"
 paths = [
-  '''(^|/)(node_modules|dist|\.astro|\.wrangler|\.venv|\.local-r2)/''',
+  '''(^|/)(node_modules|dist|\.astro|\.cloudflare|\.wrangler|\.venv|\.local-r2)/''',
 ]

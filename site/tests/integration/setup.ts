@@ -1,5 +1,5 @@
 // Seeds a throwaway local R2 with a published store and the XSS probe book,
-// then runs the built Worker with `wrangler dev`. Requires `npm run build` and
+// then serves the built Worker with `astro preview` (workerd). Requires `npm run build` and
 // a store from `libra-publish --store-dir` (LIBRA_TEST_STORE, default .local-r2).
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -65,15 +65,13 @@ export default async function setup(project: TestProject) {
   const persist = join(work, "state");
   execFileSync("node", ["scripts/seed-local.mjs", copy, "--persist-to", persist], { stdio: "ignore" });
 
-  worker = spawn(
-    "npx",
-    [
-      "wrangler", "dev", "-c", "dist/server/wrangler.json", "--port", String(PORT),
-      "--persist-to", persist, "--local-upstream", `localhost:${PORT}`,
-      "--var", "MEDIA_BASE_URL:https://libra-media.zifter.dev", "--var", "DEV_MEDIA:0",
-    ],
-    { stdio: "ignore", detached: true },
-  );
+  // --ignore-lock keeps the server in the foreground (Astro otherwise
+  // backgrounds it when it detects an agent) so teardown can stop it.
+  worker = spawn("npx", ["astro", "preview", "--port", String(PORT), "--ignore-lock"], {
+    stdio: "ignore",
+    detached: true,
+    env: { ...process.env, LIBRA_PERSIST_TO: persist },
+  });
   const base = `http://localhost:${PORT}`;
   for (let attempt = 0; attempt < 60; attempt++) {
     try {

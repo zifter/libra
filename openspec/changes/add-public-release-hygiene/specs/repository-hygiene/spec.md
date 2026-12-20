@@ -30,16 +30,16 @@ The repository SHALL provide a `pre-commit` configuration that runs the same sca
 ### Requirement: No identifiers or private data in the repository
 The repository MUST NOT contain credentials, Cloudflare account or zone identifiers, absolute local paths of a developer machine, personal email addresses, or book material other than the fixture book. Local tool state and env files MUST be git-ignored.
 
-#### Scenario: Wrangler configuration
-- **WHEN** `site/wrangler.jsonc` is read
-- **THEN** it has no `account_id`; the account comes from the deployer's login or the `CLOUDFLARE_ACCOUNT_ID` environment variable
+#### Scenario: Worker configuration
+- **WHEN** `site/cloudflare.config.ts` is read
+- **THEN** it has no `accountId`; the account comes from the deployer's login or the `CLOUDFLARE_ACCOUNT_ID` environment variable
 
 #### Scenario: Account identifier in CI
 - **WHEN** a deploy or publish workflow needs the Cloudflare account ID or the R2 endpoint
 - **THEN** it reads them from GitHub Secrets so they are masked in the public run log
 
 #### Scenario: Ignored local files
-- **WHEN** a developer creates `.env`, `site/.dev.vars` or `site/.wrangler/`
+- **WHEN** a developer creates `.env`, `site/.dev.vars`, `site/.wrangler/` or `site/.cloudflare/`
 - **THEN** `git status` does not list them as untracked
 
 ### Requirement: Licence split
