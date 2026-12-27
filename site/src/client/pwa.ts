@@ -1,5 +1,5 @@
-// The site's only page script: registers the service worker, reports what it
-// cannot see, and runs the save action and the offline page's list.
+// The site's only page script: registers the service worker, reports a first
+// visit, and runs the save action and the offline page's list.
 // Everything stays in one module: the worker stores the files a page names,
 // not what those files import.
 import type { PageMessage, SaveAnswer, SavedBook } from "../sw/messages";
@@ -14,7 +14,6 @@ if (container) {
       const worker = (await container.ready).active;
       if (!worker) return;
       if (firstVisit) send(worker, { type: "opened", url: location.href });
-      reportBrokenImages(worker);
       const save = document.querySelector<HTMLElement>("[data-save]");
       if (save) setUpSave(worker, save);
       const saved = document.querySelector<HTMLElement>("[data-saved-books]");
@@ -28,12 +27,6 @@ function send(worker: ServiceWorker, message: PageMessage, onAnswer?: (answer: u
   const { port1, port2 } = new MessageChannel();
   port1.onmessage = (event) => onAnswer(event.data);
   worker.postMessage(message, [port2]);
-}
-
-function reportBrokenImages(worker: ServiceWorker) {
-  const report = (image: HTMLImageElement) => send(worker, { type: "broken-image", url: image.src });
-  for (const image of document.images) if (image.complete && image.src && !image.naturalWidth) report(image);
-  document.addEventListener("error", ({ target }) => target instanceof HTMLImageElement && report(target), true);
 }
 
 function setUpSave(worker: ServiceWorker, root: HTMLElement) {

@@ -65,6 +65,10 @@ installable. The icon is drawn in `icons/icon.svg`; after changing it run
   that language (with the browser's data saver on: only illustrations shown).
 - A new edition replaces the stored one when its illustrations have arrived.
   A 404 deletes the stored book.
+- Illustrations are downloaded with CORS and stored only when the download
+  succeeded. This needs the CORS policy of `libra-books`
+  ([publish/README.md](../publish/README.md#cors-policy-of-libra-books));
+  without it pictures show online but are not stored.
 - The 10 most recently opened books are kept, fewer above 240 illustrations;
   files no stored page uses are deleted (`src/sw/policy.ts`).
 - Every changed build has a new version that takes over at once and does not

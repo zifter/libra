@@ -113,10 +113,6 @@ async function answer(message: PageMessage, port: MessagePort | undefined): Prom
   }
   if (typeof message?.url !== "string") return;
   const url = new URL(message.url);
-  if (message.type === "broken-image") {
-    if (url.origin === MEDIA_ORIGIN) await library.forgetImage(url.href);
-    return;
-  }
   const page = url.origin === self.location.origin ? pageOf(url) : null;
   if (!page) return;
   if (message.type === "opened") {

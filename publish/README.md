@@ -107,6 +107,23 @@ The token is an R2 *Account API token* with **Object Read & Write** limited to
 tokens). To rotate it, create a new token, overwrite the two Keychain items
 with `-U`, publish once to verify, then revoke the old token.
 
+## CORS policy of libra-books
+
+The site's service worker reads illustrations across origins to store them
+for offline reading. `r2-cors.json` is the policy of the bucket: `GET` and
+`HEAD` from `https://libra.zifter.dev` only. The publishing token cannot
+change bucket settings; use the Cloudflare CLI login that deploys the site.
+`set` replaces the whole policy, so compare it with the file first:
+
+```sh
+cd site
+npx wrangler r2 bucket cors list libra-books
+npx wrangler r2 bucket cors set libra-books --file ../publish/r2-cors.json
+curl -sI -H 'Origin: https://libra.zifter.dev' https://libra-media.zifter.dev/catalog/index.json | grep -i access-control-allow-origin
+```
+
+The last command prints the site's origin, and nothing for any other `Origin`.
+
 ## The storybook-kit pin
 
 `kit.lock.json` pins a kit **release**: `tag` (e.g. `v0.5.0`) and `commit`, the

@@ -24,7 +24,9 @@ let online: boolean;
 let deploy: string;
 let edition: string | null;
 let unpublished: boolean;
-let brokenImages: boolean;
+let mediaFailing: boolean;
+/** The media domain does not allow the site's origin. */
+let mediaRefuses: boolean;
 /** Images that never arrive although the site is reachable. */
 let mediaDown: boolean;
 
@@ -67,14 +69,18 @@ beforeEach(async () => {
   deploy = "first";
   edition = null;
   unpublished = false;
-  brokenImages = false;
+  mediaFailing = false;
+  mediaRefuses = false;
   mediaDown = false;
   context = await browser.newContext({ ...devices["Pixel 7"], locale: "ru-RU" });
   context.setDefaultTimeout(10_000);
   await context.route(`${MEDIA}/**`, (route) => {
     if (!online || mediaDown) return route.abort("internetdisconnected");
-    if (brokenImages) return route.fulfill({ status: 503, body: "busy" });
-    return route.fulfill({ body: JPEG, contentType: "image/jpeg", headers: { "cache-control": "no-store" } });
+    // Playwright adds the header itself when it is missing, so a refusal names another origin.
+    const allowed = mediaRefuses ? "https://other.example" : site;
+    const headers = { "cache-control": "no-store", "access-control-allow-origin": allowed };
+    if (mediaFailing) return route.fulfill({ status: 503, body: "busy", headers });
+    return route.fulfill({ body: JPEG, contentType: "image/jpeg", headers });
   });
   tab = await context.newPage();
 });
@@ -213,16 +219,27 @@ describe("installed app", { timeout: 60_000 }, () => {
     await until(async () => (await storedImages()) === 0);
   });
 
-  it("downloads an image again that was stored broken", async () => {
+  it("says when illustrations do not arrive, and saves them later", async () => {
     await install();
-    brokenImages = true;
+    mediaFailing = true;
+    await go("/books/moon-lantern");
+    const status = tab.getByRole("status");
+    const button = tab.getByRole("button", { name: "Сохранить на устройство" });
+    await button.click();
+    await until(async () => (await status.innerText()).startsWith("Не получилось сохранить"));
+    expect(await storedImages()).toBe(0);
+    mediaFailing = false;
+    await button.click();
+    await until(async () => (await status.innerText()) === "Книгу можно читать без интернета.");
+    expect(await storedImages()).toBe(3);
+  });
+
+  it("shows illustrations when the media domain refuses the origin, without storing them", async () => {
+    await install();
+    mediaRefuses = true;
     await go(READER);
-    await tab.locator("#S03 img").scrollIntoViewIfNeeded();
-    await until(async () => (await storedImages()) === 0);
-    brokenImages = false;
-    await go(READER);
-    await editionStored();
     await expectReadable("Однажды вечером Ася поднялась на чердак");
+    expect(await storedImages()).toBe(0);
   });
 
   it("saves a book from its page without opening it", async () => {
