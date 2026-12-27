@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Нет соединения" description="Страница Libra для чтения без интернета." path="/offline" noindex>
+  <main class="offline">
+    <h1>Нет соединения</h1>
+    <p>Эта страница не сохранена на устройстве. Подключитесь к интернету и откройте её ещё раз.</p>
+    <section data-saved-books hidden>
+      <h2>Можно читать сейчас</h2>
+      <ul></ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .offline {
+    padding-top: 32px;
+  }
+  .offline ul {
+    padding-left: 1.2em;
+  }
+  .offline li {
+    font-size: 1.15rem;
+    line-height: 2.2;
+  }
+</style>

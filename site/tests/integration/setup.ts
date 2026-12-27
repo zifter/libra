@@ -56,6 +56,11 @@ function addProbeBook(bucket: string) {
   writeFileSync(indexPath, JSON.stringify(index));
 }
 
+function stop() {
+  if (worker?.pid) process.kill(-worker.pid, "SIGTERM");
+  if (work) rmSync(work, { recursive: true, force: true });
+}
+
 export default async function setup(project: TestProject) {
   const store = process.env.LIBRA_TEST_STORE ?? ".local-r2";
   work = mkdtempSync(join(tmpdir(), "libra-it-"));
@@ -73,18 +78,18 @@ export default async function setup(project: TestProject) {
     env: { ...process.env, LIBRA_PERSIST_TO: persist },
   });
   const base = `http://localhost:${PORT}`;
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     try {
       if ((await fetch(`${base}/robots.txt`)).ok) break;
     } catch {}
+    if (attempt >= 60) {
+      stop();
+      throw new Error(`astro preview did not start on ${base} (is another one running?)`);
+    }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   project.provide("baseUrl", base);
-
-  return () => {
-    if (worker?.pid) process.kill(-worker.pid, "SIGTERM");
-    if (work) rmSync(work, { recursive: true, force: true });
-  };
+  return stop;
 }
 
 declare module "vitest" {

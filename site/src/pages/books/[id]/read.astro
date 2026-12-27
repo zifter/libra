@@ -15,6 +15,8 @@ const edition = book && view ? await getEdition(bucket, book, view.language) : n
 if (!book) Astro.response.status = 404;
 else if (!edition) Astro.response.status = 503;
 if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accept-Language");
+// The service worker files offline copies by this language.
+if (view) Astro.response.headers.set("Content-Language", view.language.language);
 
 const scenes = (edition?.scenes ?? []).map((scene, position) => {
   const key = view ? sceneImageKey(view.language.edition, scene) : null;

@@ -12,6 +12,8 @@ if (view && "redirect" in view) {
 }
 if (!book) Astro.response.status = 404;
 if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accept-Language");
+// The service worker files offline copies by this language.
+if (view) Astro.response.headers.set("Content-Language", view.language.language);
 ---
 
 {
@@ -46,6 +48,10 @@ if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accep
           </dl>
           <p class="summary" lang={view.language.language}>{view.language.summary}</p>
           <a class="read" href={view.link(view.language.language, "read")}>Читать</a>
+          <div class="save" data-save={view.link(view.language.language, "read")} hidden>
+            <button type="button">Сохранить на устройство</button>
+            <p role="status"></p>
+          </div>
         </div>
       </main>
     </Base>
@@ -102,5 +108,26 @@ if (view && view.languages.length > 1) Astro.response.headers.set("Vary", "Accep
     color: var(--bg);
     font-weight: 600;
     text-decoration: none;
+  }
+  .save {
+    margin-top: 16px;
+  }
+  .save button {
+    padding: 10px 24px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+  }
+  .save button:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+  .save p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
 </style>

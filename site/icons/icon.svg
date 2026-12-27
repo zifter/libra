@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Libra app icon: an open book under a crescent moon. Drawing stays within the maskable safe circle (r = 204). -->
+  <rect id="background" width="512" height="512" rx="96" fill="#7a3e9d"/>
+  <path d="M289 104a76 76 0 1 0 52 110 62 62 0 1 1-52-110z" fill="#f4d58d"/>
+  <g fill="#fbf8f3">
+    <path d="M244 282c-32-24-76-32-124-28v112c48-4 92 4 124 26z"/>
+    <path d="M268 282c32-24 76-32 124-28v112c-48-4-92 4-124 26z"/>
+  </g>
+</svg>
