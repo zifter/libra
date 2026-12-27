@@ -61,6 +61,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("message", (event) => {
+  if (event.origin !== self.location.origin) return;
   const work = answer(event.data as PageMessage, event.ports[0]);
   event.waitUntil(work.catch(() => {}));
 });

@@ -84,7 +84,7 @@ describe("reader", () => {
     expect(body).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     // Outside quoted attribute values there must be no markup from the edition.
     const markup = body.replace(/="[^"]*"/g, '=""');
-    expect(markup.match(/<script[^>]*>/g)).toEqual(['<script type="" src="">']);
+    expect(markup.match(/<script[^>]*>/gi)).toEqual(['<script type="" src="">']);
     expect(markup).not.toContain("<b>");
     expect(body).not.toContain('onerror="alert(1)"');
   });

@@ -33,7 +33,8 @@ beforeAll(async () => {
     if (!online) return void incoming.socket.destroy();
     const gone = unpublished && incoming.url!.startsWith("/books/moon-lantern");
     const headers = { ...incoming.headers, host: upstream.host, "accept-encoding": "identity" };
-    forward(new URL(gone ? "/books/gone" : incoming.url!, upstream), { headers }, (response) => {
+    const path = gone ? "/books/gone" : incoming.url!;
+    forward({ hostname: upstream.hostname, port: upstream.port, path, headers }, (response) => {
       const chunks: Buffer[] = [];
       response.on("data", (chunk) => chunks.push(chunk));
       response.on("end", () => {
