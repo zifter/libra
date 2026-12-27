@@ -46,7 +46,15 @@ const fullTitle = title === SITE_NAME ? title : `${title} — ${SITE_NAME}`;
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17161a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <slot name="head" />
   </head>
   <body>
@@ -58,6 +66,9 @@ const fullTitle = title === SITE_NAME ? title : `${title} — ${SITE_NAME}`;
     <footer class="site-footer">
       <p>Книги и иллюстрации созданы с помощью ИИ.</p>
     </footer>
+    <script>
+      import "../client/pwa";
+    </script>
   </body>
 </html>
 

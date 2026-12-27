@@ -63,3 +63,6 @@ jobs:
         run: uv run --python 3.12 libra-publish --kit-dir "$RUNNER_TEMP/kit" --store-dir ../site/.local-r2 publish ../fixtures/library/moon-lantern
       - run: npm run test:integration
         working-directory: site
+      - name: Offline reading and installability in the runner's Chrome
+        run: npm run test:browser
+        working-directory: site

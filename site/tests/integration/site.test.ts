@@ -84,7 +84,7 @@ describe("reader", () => {
     expect(body).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     // Outside quoted attribute values there must be no markup from the edition.
     const markup = body.replace(/="[^"]*"/g, '=""');
-    expect(markup).not.toContain("<script");
+    expect(markup.match(/<script[^>]*>/gi)).toEqual(['<script type="" src="">']);
     expect(markup).not.toContain("<b>");
     expect(body).not.toContain('onerror="alert(1)"');
   });
@@ -198,6 +198,49 @@ describe("delivery", () => {
   it("dev media route is disabled in production configuration", async () => {
     const { status } = await get("/dev-media/books/moon-lantern/book.json");
     expect(status).toBe(404);
+  });
+});
+
+describe("installable app", () => {
+  it("every page links the manifest, icons and iOS metadata", async () => {
+    for (const path of ["/", "/books/moon-lantern", "/books/moon-lantern/read", "/offline", "/no-such-page"]) {
+      const { body } = await get(path);
+      expect(body, path).toContain('<link rel="manifest" href="/manifest.webmanifest">');
+      expect(body, path).toContain('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">');
+      expect(meta(body, "apple-mobile-web-app-capable"), path).toBe("yes");
+      expect(meta(body, "apple-mobile-web-app-title"), path).toBe("Libra");
+      expect(body, path).toContain('content="#fbf8f3" media="(prefers-color-scheme: light)"');
+      expect(body, path).toContain('content="#17161a" media="(prefers-color-scheme: dark)"');
+    }
+  });
+
+  it("the manifest's icons exist in the stated sizes", async () => {
+    const { headers, body } = await get("/manifest.webmanifest");
+    expect(headers.get("content-type")).toMatch(/json/);
+    const manifest = JSON.parse(body);
+    expect(manifest).toMatchObject({ name: "Libra", short_name: "Libra", lang: "ru", start_url: "/", scope: "/", display: "standalone" });
+    expect(manifest.icons.map((icon: { purpose: string }) => icon.purpose)).toEqual(["any", "any", "maskable"]);
+    for (const { src, sizes } of [...manifest.icons, { src: "/icons/apple-touch-icon.png", sizes: "180x180" }]) {
+      const png = Buffer.from(await (await fetch(base + src)).arrayBuffer());
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, src).toBe(sizes);
+    }
+  });
+
+  it("the service worker is never cached long and may only reach the site and media", async () => {
+    const { status, headers } = await get("/sw.js");
+    expect(status).toBe(200);
+    expect(headers.get("content-type")).toContain("javascript");
+    expect(maxAge(headers.get("cache-control"))).toBe(0);
+    expect(headers.get("content-security-policy")).toBe(
+      "default-src 'none'; connect-src 'self' https://libra-media.zifter.dev; frame-ancestors 'none'",
+    );
+  });
+
+  it("book pages name their language; the offline page is not indexed", async () => {
+    expect((await get("/books/moon-lantern/read?lang=en")).headers.get("content-language")).toBe("en");
+    expect((await get("/books/moon-lantern")).headers.get("content-language")).toBe("ru");
+    expect((await get("/offline")).body).toContain('<meta name="robots" content="noindex">');
+    expect((await get("/sitemap.xml")).body).not.toContain("/offline");
   });
 });
 

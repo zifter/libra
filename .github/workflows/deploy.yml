@@ -44,7 +44,7 @@ jobs:
         run: npx cf deploy --prebuilt
       - name: Smoke test
         run: |
-          for path in / /robots.txt /sitemap.xml; do
+          for path in / /robots.txt /sitemap.xml /offline /manifest.webmanifest /sw.js; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://libra.zifter.dev$path")
             echo "$path $code"
             test "$code" = 200

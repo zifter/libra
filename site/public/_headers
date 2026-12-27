@@ -7,3 +7,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()
   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# The worker's own requests obey the CSP of its script, not of the page.
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; connect-src 'self' https://libra-media.zifter.dev; frame-ancestors 'none'

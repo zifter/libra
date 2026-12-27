@@ -6,11 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro build && astro preview",
-    "check": "cf workers types && astro check",
+    "check": "cf workers types && astro check && tsc -p src/sw",
     "test": "vitest run --project unit",
     "seed:local": "node scripts/seed-local.mjs",
     "deploy": "astro build && cf deploy --prebuilt",
-    "test:integration": "astro build && vitest run --project integration"
+    "test:integration": "astro build && vitest run --project integration",
+    "test:browser": "astro build && vitest run --project browser"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
@@ -19,6 +20,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "cf": "^1.2.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"

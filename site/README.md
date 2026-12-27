@@ -12,6 +12,7 @@ CLI; Wrangler is only used by `scripts/seed-local.mjs` to copy objects into R2. 
 | `/books/<id>` | Book page in the primary language |
 | `/books/<id>?lang=<tag>` | Book page in another language of the book |
 | `/books/<id>/read` | Reader (`#<scene-id>` anchors); `?lang=<tag>` as above |
+| `/offline` | Shown without a connection for pages that are not stored; lists stored books |
 | `/robots.txt`, `/sitemap.xml` | Indexing; any host other than `libra.zifter.dev` gets `noindex` |
 | `/dev-media/<key>` | Local development only (`DEV_MEDIA=1`) |
 
@@ -44,7 +45,35 @@ lives in `.cloudflare/state` (`LIBRA_PERSIST_TO` overrides it). Types for
 - `npm run test:integration` — builds the Worker, seeds a throwaway local R2
   from `.local-r2` (or `LIBRA_TEST_STORE`) plus an XSS probe book, serves
   the build with `astro preview` (workerd) and checks pages, headers and metadata.
+- `npm run test:browser` — the same build in the installed Google Chrome with a
+  phone profile: installability, offline reading, updates, saving a book. Run
+  it after, not alongside, the integration tests: both start `astro preview`.
 - `npm run check` — types.
+
+## Installable app and offline reading
+
+`public/manifest.webmanifest` and the tags in `Base.astro` make the site
+installable. The icon is drawn in `icons/icon.svg`; after changing it run
+`node scripts/icons.mjs` and commit `public/icons/`.
+
+`src/sw/` is the service worker, bundled to `/sw.js` by
+`scripts/service-worker.mjs` during `astro build` (`astro dev` has none):
+
+- Pages come from the network first, and from the device when the network
+  fails, answers 5xx or takes longer than 4 seconds.
+- Opening a reader stores its text, all illustrations and the book page in
+  that language (with the browser's data saver on: only illustrations shown).
+- A new edition replaces the stored one when its illustrations have arrived.
+  A 404 deletes the stored book.
+- The 10 most recently opened books are kept, fewer above 240 illustrations;
+  files no stored page uses are deleted (`src/sw/policy.ts`).
+- Every changed build has a new version that takes over at once and does not
+  reload open pages.
+
+`src/client/pwa.ts` is the only page script. Keep it one module without
+shared chunks: the worker stores the files a page names, not their imports.
+The media domain is written in `src/sw/policy.ts` and in the `/sw.js` policy
+in `public/_headers`; a test compares both with `cloudflare.config.ts`.
 
 ## Security headers
 

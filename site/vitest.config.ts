@@ -13,6 +13,14 @@ export default defineConfig({
           hookTimeout: 60000,
         },
       },
+      {
+        test: {
+          name: "browser",
+          include: ["tests/browser/**/*.test.ts"],
+          globalSetup: ["tests/integration/setup.ts"],
+          hookTimeout: 60000,
+        },
+      },
     ],
   },
 });

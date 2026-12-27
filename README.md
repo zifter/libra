@@ -98,6 +98,12 @@ remains possible but should be the exception.
 
 The book appears on the site within a minute (page cache), without a deploy.
 
+## Reading offline
+
+The site is an installable app (PWA). A book that was opened, or saved with
+"Сохранить на устройство" on its page, stays readable without a connection; see
+[site/README.md](site/README.md#installable-app-and-offline-reading).
+
 ## Licence and book content
 
 The code in this repository is released under the [MIT licence](LICENSE).
