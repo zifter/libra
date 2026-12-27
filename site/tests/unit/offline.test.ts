@@ -84,6 +84,11 @@ describe("offline policy", () => {
     const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
     expect(headers).toContain(`connect-src 'self' ${MEDIA_ORIGIN};`);
   });
+
+  it("the recorded bucket rule lets only the site read media", () => {
+    const { rules } = JSON.parse(readFileSync(new URL("../../../publish/r2-cors.json", import.meta.url), "utf8"));
+    expect(rules).toEqual([{ allowed: { origins: [SITE], methods: ["GET", "HEAD"] }, maxAgeSeconds: 86400 }]);
+  });
 });
 
 describe("offline library", () => {
@@ -94,6 +99,8 @@ describe("offline library", () => {
   let failing: Set<string>;
   let clock: number;
   let requested: string[];
+  /** How the media domain treats the site: allowed, refused, or failing. */
+  let media: "cors" | "refused" | "failing";
 
   const readerHtml = (book: string, language: string) =>
     `<link href="/_astro/read.css"><h1 lang="${language}">${book} ${language} ${editions[book]}</h1>` +
@@ -103,7 +110,13 @@ describe("offline library", () => {
     const url = new URL(typeof input === "string" ? input : input.url);
     requested.push(url.href);
     if (!online || failing.has(url.href)) throw new TypeError("network");
-    if (url.origin === MEDIA_ORIGIN || url.pathname.startsWith("/_astro/")) return new Response("bytes");
+    if (url.origin === MEDIA_ORIGIN) {
+      const { mode } = input as Request;
+      if (mode === "no-cors") return opaque();
+      if (media === "refused") throw new TypeError("CORS");
+      return new Response("bytes", { status: media === "failing" ? 503 : 200 });
+    }
+    if (url.pathname.startsWith("/_astro/")) return new Response("bytes");
     const ref = pageOf(url)!;
     const language = ref.language ?? "ru";
     const html = ref.kind === "read" ? readerHtml(ref.book, language) : `<h1>${ref.kind} ${ref.book}</h1>`;
@@ -111,6 +124,12 @@ describe("offline library", () => {
     if (ref.book) headers["Content-Language"] = language;
     return new Response(html, { headers });
   }
+
+  const opaque = () => {
+    const response = new Response("bytes");
+    Object.defineProperties(response, { type: { value: "opaque" }, ok: { value: false }, clone: { value: opaque } });
+    return response;
+  };
 
   const open = async (path: string, images = true) => {
     clock += 1;
@@ -125,6 +144,7 @@ describe("offline library", () => {
     failing = new Set();
     clock = 0;
     requested = [];
+    media = "cors";
     library = new Library(SITE, caches as unknown as CacheStorage, fakeFetch as typeof fetch, () => clock);
   });
 
@@ -204,14 +224,38 @@ describe("offline library", () => {
     await expect(library.save(page("/books/b/read"), { images: true })).rejects.toThrow();
   });
 
-  it("downloads an image once for the page and the library, and again after it was broken", async () => {
+  it("downloads an image once for the page and the library", async () => {
     const url = image("a", "1", 1);
     const [first, second] = await Promise.all([library.image(url), library.image(url)]);
     expect(await first.response.text()).toBe(await second.response.text());
     await first.stored;
     expect(requested).toEqual([url]);
-    await library.forgetImage(url);
-    await (await library.image(url)).stored;
-    expect(requested).toEqual([url, url]);
+  });
+
+  it("does not store failed downloads", async () => {
+    media = "failing";
+    expect(await library.save(page("/books/a/read"), { images: true })).toBe(false);
+    expect(caches.urls(IMAGES)).toEqual([]);
+    media = "cors";
+    expect(await library.save(page("/books/a/read"), { images: true })).toBe(true);
+  });
+
+  it("shows but does not store images when the media domain refuses the origin", async () => {
+    media = "refused";
+    const { response, stored } = await library.image(image("a", "1", 1));
+    await stored;
+    expect(response.type).toBe("opaque");
+    expect(caches.urls(IMAGES)).toEqual([]);
+  });
+
+  it("replaces opaque entries of the first version, and keeps them if that fails", async () => {
+    const url = image("a", "1", 1);
+    await (await caches.open(IMAGES)).put(url, opaque());
+    media = "failing";
+    await open("/books/a/read");
+    expect((await library.image(url)).response.type).toBe("opaque");
+    media = "cors";
+    await open("/books/a/read");
+    expect((await library.image(url)).response.type).not.toBe("opaque");
   });
 });

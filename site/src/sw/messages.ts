@@ -5,8 +5,6 @@ import type { Progress, SavedBook } from "./library";
 export type PageMessage =
   /** The page was loaded without the worker (first visit). */
   | { type: "opened"; url: string }
-  /** An image could not be displayed. */
-  | { type: "broken-image"; url: string }
   /** Store a reader page; answers with SaveAnswer until done. */
   | { type: "save"; url: string }
   /** Is a reader page stored completely? Answers with a boolean. */

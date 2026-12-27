@@ -72,14 +72,6 @@ The device SHALL keep at most the 10 most recently opened books, and fewer when 
 - **WHEN** an eleventh is opened
 - **THEN** the least recently opened book and its illustrations are deleted
 
-### Requirement: Broken illustrations are not kept
-An illustration that cannot be displayed SHALL be deleted from the device, so that it is downloaded again the next time.
-
-#### Scenario: Failed download was stored
-- **GIVEN** a stored response that is not an image
-- **WHEN** the page tries to show it
-- **THEN** the stored response is deleted
-
 ### Requirement: Save a book for offline reading
 Where offline storage is available, the book page SHALL offer an action that stores the shown language of the book, shows progress, and says when the book is available offline or that saving failed. The action MUST NOT be shown where it cannot work.
 
@@ -91,3 +83,17 @@ Where offline storage is available, the book page SHALL offer an action that sto
 #### Scenario: Already stored
 - **WHEN** the page of a stored book is opened
 - **THEN** it says that the book can be read without a connection
+
+### Requirement: Only successful downloads are stored
+An illustration SHALL be stored only when the media domain answered with success. A book with an illustration that could not be stored MUST NOT be reported as readable offline. Illustrations stored without a visible status by an earlier version SHALL stay readable and be downloaded again when their book is stored again.
+
+#### Scenario: Media domain is failing
+- **GIVEN** the media domain answers 503
+- **WHEN** a visitor saves a book on its page
+- **THEN** the page says that saving failed, and no illustration is stored
+- **AND** saving again after the domain has recovered succeeds
+
+#### Scenario: Cross-origin access is refused
+- **GIVEN** the media domain does not allow the site's origin
+- **WHEN** a reader page is opened online
+- **THEN** its illustrations are shown, and none is stored

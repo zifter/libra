@@ -30,7 +30,7 @@ Do not edit `openspec/specs/` by hand; specs come from archived deltas.
 
 | Resource | Notes |
 | --- | --- |
-| R2 `libra-books` | Public via custom domain `libra-media.zifter.dev` only; r2.dev URL disabled. |
+| R2 `libra-books` | Public via custom domain `libra-media.zifter.dev` only; r2.dev URL disabled. CORS policy: `publish/r2-cors.json`. |
 | R2 `libra-sources` | Private: no custom domain, r2.dev disabled, not bound to the Worker. |
 | Worker `libra` | Custom domain `libra.zifter.dev`; binding `BOOKS` → `libra-books`. Deployed by GitHub Actions (below). |
 

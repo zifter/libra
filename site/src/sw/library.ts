@@ -128,11 +128,6 @@ export class Library {
     return { response: (await response).clone(), stored: stored.catch(() => {}) };
   }
 
-  /** Forgets an image that could not be displayed. */
-  async forgetImage(url: string): Promise<void> {
-    await (await this.caches.open(IMAGES)).delete(url, { ignoreVary: true });
-  }
-
   async asset(url: string): Promise<Response> {
     const hit = await this.caches.match(url, { ignoreVary: true });
     if (hit) return hit;
@@ -144,11 +139,10 @@ export class Library {
   #load(url: string): ImageLoad {
     const running = this.#loading.get(url);
     if (running) return running;
-    // The media domain sends no CORS headers: the response is opaque, its status hidden.
-    const response = this.fetch(new Request(url, { mode: "no-cors", credentials: "omit" }));
+    const response = this.#download(url);
     const stored = response
       .then(async (result) => {
-        if (!result.ok && result.type !== "opaque") return false;
+        if (!result.ok) return false; // Also an opaque response, whose status is hidden.
         await (await this.caches.open(IMAGES)).put(url, result.clone());
         return true;
       })
@@ -157,6 +151,16 @@ export class Library {
     const load = { response, stored };
     this.#loading.set(url, load);
     return load;
+  }
+
+  async #download(url: string): Promise<Response> {
+    const request = (init: RequestInit) => this.fetch(new Request(url, { credentials: "omit", ...init }));
+    try {
+      return await request({ mode: "cors" });
+    } catch {
+      // The browser may hold a copy from a plain <img> request, without CORS headers.
+      return request({ mode: "cors", cache: "reload" }).catch(() => request({ mode: "no-cors" }));
+    }
   }
 
   async #storeWithCompanion(page: PageRef, response: Response, options: StoreOptions): Promise<boolean> {
@@ -219,7 +223,9 @@ export class Library {
       for (let url = waiting.shift(); url; url = waiting.shift()) {
         const target = url;
         try {
-          if (!(await cache.match(target, { ignoreVary: true }))) {
+          // Opaque entries come from before the media domain allowed CORS.
+          const hit = await cache.match(target, { ignoreVary: true });
+          if (!hit || hit.type === "opaque") {
             complete = (await this.#makingRoom(book, () => this.#load(target).stored)) && complete;
           }
         } catch {
